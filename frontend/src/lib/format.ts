@@ -42,6 +42,11 @@ export function shortDate(value: string | Date) {
   return isValid(d) ? format(d, 'MMM d') : '';
 }
 
+/** A month as the API writes it, "2026-12", as "Dec", or in full as "December". */
+export function monthName(month: string, full = false) {
+  return format(parseISO(`${month}-01`), full ? 'MMMM' : 'MMM');
+}
+
 /** Friday, December 11, 2026 */
 export function fullDate(value: string | Date) {
   return format(toDate(value), 'EEEE, MMMM d, yyyy');

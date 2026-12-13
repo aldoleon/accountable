@@ -37,7 +37,7 @@ export function ActivityIcon({ type }: { type: ActivityType }) {
 }
 
 /** What an entry says: its description, or for a stage change, "Moved from Proposal to Won". */
-export function entryText(entry: Entry) {
+export function entryText(entry: Pick<Entry, 'type' | 'description' | 'from_stage' | 'to_stage'>) {
   if (entry.type === 'stage_change' && !entry.description && entry.from_stage && entry.to_stage) {
     return `Moved from ${stageName(entry.from_stage)} to ${stageName(entry.to_stage)}`;
   }

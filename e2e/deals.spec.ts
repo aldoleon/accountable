@@ -66,14 +66,15 @@ test('add, find, sort, edit and delete a deal', async ({ page }) => {
   await page.goto('/contacts?q=' + encodeURIComponent(contactName));
   await expect(tableRows(page, 'Contacts').filter({ hasText: contactName }).first()).toContainText('Customer');
 
-  // Delete: its stage changes go with it
-  await page.goto('/deals?q=crane');
+  // Delete: its stage changes go with it. The search is "crane telemetry", not
+  // "crane", because the sample data has a "Crane hire, spring" deal.
+  await page.goto('/deals?q=' + encodeURIComponent('crane telemetry'));
   await page.getByRole('button', { name: 'Delete Harbor crane telemetry' }).click();
   const confirm = page.getByRole('alertdialog', { name: 'Delete Harbor crane telemetry?' });
   await expect(confirm).toContainText('The 1 activity logged on this deal is deleted, including its stage change.');
   await confirm.getByRole('button', { name: 'Delete deal' }).click();
   await expect(page.getByText('Deal deleted')).toBeVisible();
-  await expect(page.getByText('No deals match “crane”.')).toBeVisible();
+  await expect(page.getByText('No deals match “crane telemetry”.')).toBeVisible();
 });
 
 test('the stage filter is part of the address', async ({ page }) => {

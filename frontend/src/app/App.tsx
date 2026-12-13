@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react';
-import { createBrowserRouter, Outlet, ScrollRestoration, useOutletContext } from 'react-router';
+import { createBrowserRouter, Outlet, ScrollRestoration } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { Button } from '@/components/ui/button';
 import { ContactPage } from '@/features/contacts/ContactPage';
 import { ContactsPage } from '@/features/contacts/ContactsPage';
+import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { DealForm } from '@/features/deals/DealForm';
 import { DealPage } from '@/features/deals/DealPage';
 import { DealsPage } from '@/features/deals/DealsPage';
 import { OrganizationPage } from '@/features/organizations/OrganizationPage';
 import { OrganizationsPage } from '@/features/organizations/OrganizationsPage';
+import { PipelinePage } from '@/features/pipeline/PipelinePage';
 import { UNREACHABLE } from '@/lib/api';
 import type { Stage } from '@/lib/stages';
+import type { LayoutContext } from './newDeal';
 import { TopBar } from './TopBar';
 
 /** How long to keep trying while the backend starts, before saying it can't be reached. */
@@ -96,13 +99,6 @@ function StartScreen({ state, onRetry }: { state: Backend; onRetry: () => void }
   );
 }
 
-type LayoutContext = { openNewDeal: (stage?: Stage) => void };
-
-/** Opens the New deal form, as the top bar's button does, or at a stage, as a pipeline column's + does. */
-export function useNewDeal() {
-  return useOutletContext<LayoutContext>().openNewDeal;
-}
-
 function Layout() {
   const [newDeal, setNewDeal] = useState<{ open: boolean; stage?: Stage }>({ open: false });
   const context: LayoutContext = { openNewDeal: (stage) => setNewDeal({ open: true, stage }) };
@@ -118,22 +114,18 @@ function Layout() {
   );
 }
 
-function Title({ children }: { children: string }) {
-  return <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.015em]">{children}</h1>;
-}
-
 const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
-      { path: '/', element: <Title>Dashboard</Title> },
+      { path: '/', element: <DashboardPage /> },
       { path: '/organizations', element: <OrganizationsPage /> },
       { path: '/organizations/:id', element: <OrganizationPage /> },
       { path: '/contacts', element: <ContactsPage /> },
       { path: '/contacts/:id', element: <ContactPage /> },
       { path: '/deals', element: <DealsPage /> },
       { path: '/deals/:id', element: <DealPage /> },
-      { path: '/pipeline', element: <Title>Pipeline</Title> },
+      { path: '/pipeline', element: <PipelinePage /> },
     ],
   },
 ]);
