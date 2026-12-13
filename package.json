@@ -1,0 +1,31 @@
+{
+  "name": "accountable",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Accountable: a sales CRM for one person, running locally",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "predev": "node scripts/setup.mjs",
+    "dev": "concurrently --kill-others --names api,web --prefix-colors cyan,green \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "uv run python -m accountable",
+    "dev:web": "npm run dev -w frontend -- --open",
+    "preseed": "node scripts/setup.mjs",
+    "seed": "uv run python -m accountable.seed",
+    "pretest": "node scripts/setup.mjs",
+    "test": "npm run test:backend && npm run test:frontend && npm run test:e2e",
+    "test:backend": "uv run pytest backend/tests",
+    "test:frontend": "npm run test -w frontend",
+    "test:e2e": "playwright test -c e2e/playwright.config.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "concurrently": "^10.1.0"
+  }
+}

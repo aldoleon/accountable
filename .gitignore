@@ -43,7 +43,8 @@ htmlcov/
 coverage.xml
 coverage/
 
-# Local databases
+# Local databases (the app keeps its data in data/)
+data/
 *.db
 *.sqlite
 *.sqlite3

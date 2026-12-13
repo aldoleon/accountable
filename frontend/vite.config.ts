@@ -1,0 +1,60 @@
+import path from 'node:path';
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vitest/config';
+
+const webPort = Number(process.env.ACCOUNTABLE_WEB_PORT ?? 5173);
+const apiPort = Number(process.env.ACCOUNTABLE_API_PORT ?? 8000);
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  // The end-to-end tests' dev server keeps its own cache, so it can run beside `npm run dev`.
+  cacheDir: process.env.ACCOUNTABLE_VITE_CACHE_DIR ?? 'node_modules/.vite',
+  resolve: {
+    alias: { '@': path.resolve(import.meta.dirname, 'src') },
+  },
+  server: {
+    host: '127.0.0.1',
+    port: webPort,
+    // Fail loudly when the port is taken, instead of quietly moving to another one.
+    strictPort: true,
+    // Compile the app while starting, so the first page opens quickly.
+    warmup: { clientFiles: ['./src/main.tsx'] },
+    proxy: {
+      '/api': { target: `http://127.0.0.1:${apiPort}` },
+    },
+  },
+  optimizeDeps: {
+    // Bundled at start-up. Otherwise Vite finds them on the first page load and
+    // reloads the page part way through.
+    include: [
+      '@hello-pangea/dnd',
+      '@hookform/resolvers/zod',
+      '@tanstack/react-query',
+      '@tanstack/react-table',
+      'class-variance-authority',
+      'clsx',
+      'cmdk',
+      'date-fns',
+      'lucide-react',
+      'radix-ui',
+      'react',
+      'react-dom',
+      'react-dom/client',
+      'react-hook-form',
+      'react-router',
+      'react-router/dom',
+      'react-window',
+      'recharts',
+      'sonner',
+      'tailwind-merge',
+      'zod',
+    ],
+  },
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
+    css: false,
+  },
+});
