@@ -1,4 +1,4 @@
-The build is under way. Phases 1 to 8 of `docs/plan.md` are done: the backend, the three tables, the forms, the record pages, the timelines, the dashboard and the pipeline, with their tests. Phase 9 is left: the accessibility scan (`e2e/accessibility.spec.ts`), the speed tests with 3,000 records (`e2e/speed.spec.ts`) and the by-hand checks.
+The build is under way. Phases 1 to 8 of `docs/changes/mvp/plan.md` are done: the backend, the three tables, the forms, the record pages, the timelines, the dashboard and the pipeline, with their tests. Phase 9 is left: the accessibility scan (`e2e/accessibility.spec.ts`), the speed tests with 3,000 records (`e2e/speed.spec.ts`) and the by-hand checks.
 
 `npm test` runs every test and fails if any test fails. See `AGENTS.md` for details.
 
@@ -16,3 +16,9 @@ The build is under way. Phases 1 to 8 of `docs/plan.md` are done: the backend, t
   - Recent activity shows the 10 newest entries, as the spec says. Mockup 4 showed 6.
   - There was no separate spike for phase 8. The board uses @hello-pangea/dnd in virtual mode with react-window's VariableSizeList, and mouse and keyboard dragging pass their end-to-end tests. It has not yet been timed with 3,000 deals: that is phase 9's speed test.
 - Test: added `frontend/src/features/pipeline/board.test.ts`, `frontend/src/features/dashboard/DashboardPage.test.tsx`, `e2e/pipeline.spec.ts` and `e2e/dashboard.spec.ts`.
+- Harness: reorganized the docs for future changes. No code changed.
+  - `docs/intent.md` and `docs/plan.md` moved, unchanged, to `docs/changes/mvp/`. Earlier entries here use their old paths.
+  - `docs/spec.md` now describes the whole product, with the intent's problem statement and nothing that defers to the intent. The 8 concerns and smaller decisions are folded into the sections they affect.
+  - The spec now also covers what the build settled: the page scrolling sideways on the pipeline, the Move to button, one-line card names, the "Starting Accountable" screen, filter counts, the industries and health routes, and how `npm test` runs.
+  - Section numbers are kept, since code comments cite them, such as "spec 1.3". The end-to-end speed and accessibility tests are marked in the spec as still to write.
+  - `AGENTS.md` says to read the spec first and only the current branch's folder in `docs/changes/`. `docs/REVIEW.md` flags code the spec doesn't describe.
