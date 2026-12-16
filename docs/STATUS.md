@@ -22,3 +22,4 @@ The build is under way. Phases 1 to 8 of `docs/changes/mvp/plan.md` are done: th
   - The spec now also covers what the build settled: the page scrolling sideways on the pipeline, the Move to button, one-line card names, the "Starting Accountable" screen, filter counts, the industries and health routes, and how `npm test` runs.
   - Section numbers are kept, since code comments cite them, such as "spec 1.3". The end-to-end speed and accessibility tests are marked in the spec as still to write.
   - `AGENTS.md` says to read the spec first and only the current branch's folder in `docs/changes/`. `docs/REVIEW.md` flags code the spec doesn't describe.
+- Harness: `docs/STANDARDS.md` added, with how code is written in this repo. `AGENTS.md` points to it, and `docs/REVIEW.md` checks each change against it.
