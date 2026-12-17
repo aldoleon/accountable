@@ -5,10 +5,16 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { makeQueryClient } from '@/app/queryClient';
 
-/** Renders with a fresh query client and a router at `route`. */
-export function renderWithApp(ui: ReactElement, { route = '/', path = '*' }: { route?: string; path?: string } = {}) {
+/** A query client that fails at once, rather than retrying, and ignores window focus. */
+export function testQueryClient() {
   const client: QueryClient = makeQueryClient();
   client.setDefaultOptions({ queries: { retry: false, refetchOnWindowFocus: false } });
+  return client;
+}
+
+/** Renders with a fresh query client and a router at `route`. */
+export function renderWithApp(ui: ReactElement, { route = '/', path = '*' }: { route?: string; path?: string } = {}) {
+  const client = testQueryClient();
   const result = render(
     <QueryClientProvider client={client}>
       <TooltipProvider>

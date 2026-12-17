@@ -7,9 +7,8 @@ from datetime import date
 from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
-
 from accountable import db
+from fastapi.testclient import TestClient
 
 TODAY = date(2026, 12, 11)
 

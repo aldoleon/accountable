@@ -12,12 +12,6 @@ from accountable import activities, config, contacts, dashboard, db, deals, orga
 from accountable.fields import FieldErrors
 
 
-def _field_message(error: dict) -> str:
-    if error.get("type") == "value_error":
-        return str(error["ctx"]["error"])
-    return error.get("msg", "Check this value")
-
-
 def create_app() -> FastAPI:
     engine = db.make_engine(config.db_path())
 
@@ -36,7 +30,7 @@ def create_app() -> FastAPI:
         for error in exc.errors():
             names = [str(part) for part in error.get("loc", ()) if part not in ("body", "query", "path")]
             field = names[-1] if names else "request"
-            errors.setdefault(field, _field_message(error))
+            errors.setdefault(field, error.get("msg", "Check this value"))
         return JSONResponse(status_code=422, content={"errors": errors})
 
     @app.exception_handler(FieldErrors)

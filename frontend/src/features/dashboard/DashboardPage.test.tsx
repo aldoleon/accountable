@@ -108,7 +108,11 @@ describe('DashboardPage', () => {
     const followUps = await screen.findByRole('region', { name: 'Follow-ups' });
     expect(within(followUps).getByText('Overdue', { selector: 'span' }).previousElementSibling).toHaveTextContent('1');
     expect(within(followUps).getByText('Due in the next 7 days').previousElementSibling).toHaveTextContent('2');
-    expect(within(screen.getByRole('list', { name: 'Overdue follow-ups' })).getByText('Ask about the budget for the spring order')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('list', { name: 'Overdue follow-ups' })).getByText(
+        'Ask about the budget for the spring order',
+      ),
+    ).toBeInTheDocument();
     expect(within(screen.getByRole('list', { name: 'Today follow-ups' })).getByText('Today')).toBeInTheDocument();
     const week = screen.getByRole('list', { name: 'Next 7 days follow-ups' });
     expect(within(week).getByText('Send the contract for signature')).toBeInTheDocument();
@@ -134,7 +138,9 @@ describe('DashboardPage', () => {
     setup();
     const revenue = await screen.findByRole('region', { name: 'Revenue won by month' });
     expect(
-      within(revenue).getByText('Revenue won by month, last 12 months. Highest: November, $121,600. December so far: $64,250.'),
+      within(revenue).getByText(
+        'Revenue won by month, last 12 months. Highest: November, $121,600. December so far: $64,250.',
+      ),
     ).toBeInTheDocument();
     const revenueTable = within(revenue).getByRole('table', { name: 'Revenue won by month' });
     expect(within(revenueTable).getAllByRole('row')).toHaveLength(13);
@@ -142,7 +148,9 @@ describe('DashboardPage', () => {
 
     const won = screen.getByRole('region', { name: 'Deals won by month' });
     expect(
-      within(won).getByText('Deals won by month, last 12 months: 42 won and 15 lost, a win rate of 74%. December so far: 3.'),
+      within(won).getByText(
+        'Deals won by month, last 12 months: 42 won and 15 lost, a win rate of 74%. December so far: 3.',
+      ),
     ).toBeInTheDocument();
     expect(within(won).getByRole('table', { name: 'Deals won by month' })).toBeInTheDocument();
   });
@@ -151,7 +159,9 @@ describe('DashboardPage', () => {
     setup();
     const funnel = await screen.findByRole('region', { name: 'Sales funnel' });
     expect(within(funnel).getByText('88% reached Qualified')).toBeInTheDocument();
-    expect(within(funnel).getByRole('listitem', { name: 'Won: $812,000, 36 deals, 67% of the stage before' })).toBeInTheDocument();
+    expect(
+      within(funnel).getByRole('listitem', { name: 'Won: $812,000, 36 deals, 67% of the stage before' }),
+    ).toBeInTheDocument();
   });
 
   it('lists recent activity, stage changes included', async () => {

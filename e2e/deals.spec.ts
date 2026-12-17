@@ -112,7 +112,10 @@ test('late deals show a Late tag in the table and on their page', async ({ page 
 
 test('a deal page links to its organization and main contact', async ({ page }) => {
   const org = await apiSend<{ id: number }>('POST', '/api/organizations', { name: 'Quarry Lane Stone' });
-  const contact = await apiSend<{ id: number }>('POST', '/api/contacts', { name: 'Omar Quarry', organization_id: org.id });
+  const contact = await apiSend<{ id: number }>('POST', '/api/contacts', {
+    name: 'Omar Quarry',
+    organization_id: org.id,
+  });
   const deal = await apiSend<{ id: number }>('POST', '/api/deals', {
     name: 'Saw blades',
     value: 7000,

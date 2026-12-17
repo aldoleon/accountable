@@ -63,6 +63,7 @@ export function useDeal(id: number) {
 /** Adds a deal, or with an id, saves changes to one. */
 export function useSaveDeal(id?: number) {
   return useMutation({
-    mutationFn: (input: DealInput) => (id ? api.patch<DealDetail>(`/deals/${id}`, input) : api.post<DealDetail>('/deals', input)),
+    mutationFn: (input: DealInput) =>
+      id ? api.patch<DealDetail>(`/deals/${id}`, input) : api.post<DealDetail>('/deals', input),
   });
 }

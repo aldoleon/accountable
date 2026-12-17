@@ -11,7 +11,9 @@ type Dashboard = {
 type Board = { columns: { stage: string; cards: { id: number; name: string; value: number }[] }[] };
 
 const money = (n: number) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(Math.round(n));
+  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(
+    Math.round(n),
+  );
 
 function daysFromToday(days: number) {
   const d = new Date();
@@ -42,7 +44,9 @@ test('the figures on screen match the API', async ({ page }) => {
 
   const followUps = page.getByRole('region', { name: 'Follow-ups' });
   await expect(followUps.getByRole('listitem')).toHaveCount(d.follow_ups.overdue.length + d.follow_ups.upcoming.length);
-  await expect(page.getByRole('region', { name: 'Recent activity' }).getByRole('listitem')).toHaveCount(d.recent_activity.length);
+  await expect(page.getByRole('region', { name: 'Recent activity' }).getByRole('listitem')).toHaveCount(
+    d.recent_activity.length,
+  );
 });
 
 test('marking a deal won raises revenue won this month', async ({ page }) => {
@@ -50,10 +54,14 @@ test('marking a deal won raises revenue won this month', async ({ page }) => {
   const deal = (await api<Board>('/api/pipeline')).columns.find((c) => c.stage === 'negotiation')!.cards[0];
 
   await page.goto('/pipeline');
-  await page.getByRole('button', { name: new RegExp(`^${deal.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}, `) }).hover();
+  await page
+    .getByRole('button', { name: new RegExp(`^${deal.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}, `) })
+    .hover();
   await page.getByRole('button', { name: `Move ${deal.name}` }).click();
   await page.getByRole('menuitem', { name: 'Won' }).click();
-  await expect.poll(async () => (await api<Dashboard>('/api/dashboard')).revenue.this_month).toBe(before.revenue.this_month + deal.value);
+  await expect
+    .poll(async () => (await api<Dashboard>('/api/dashboard')).revenue.this_month)
+    .toBe(before.revenue.this_month + deal.value);
 
   await page.getByRole('link', { name: 'Dashboard' }).click();
   const main = page.getByRole('region', { name: 'Main figures' });
@@ -79,9 +87,13 @@ test('a new follow-up appears in its group, and marking it done takes it off', a
   const week = page.getByRole('list', { name: 'Next 7 days follow-ups' });
   const item = week.getByRole('listitem').filter({ hasText: 'Call about the spare parts order' });
   await expect(item).toContainText(contact.name);
-  await expect(followUps.getByText('Due in the next 7 days').locator('xpath=preceding-sibling::b')).toHaveText(String(upcoming));
+  await expect(followUps.getByText('Due in the next 7 days').locator('xpath=preceding-sibling::b')).toHaveText(
+    String(upcoming),
+  );
 
   await page.getByRole('checkbox', { name: 'Done: Call about the spare parts order' }).click();
   await expect(followUps.getByText('Call about the spare parts order')).toHaveCount(0);
-  await expect(followUps.getByText('Due in the next 7 days').locator('xpath=preceding-sibling::b')).toHaveText(String(upcoming - 1));
+  await expect(followUps.getByText('Due in the next 7 days').locator('xpath=preceding-sibling::b')).toHaveText(
+    String(upcoming - 1),
+  );
 });

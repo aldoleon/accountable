@@ -21,7 +21,15 @@ type DialogContentProps = ComponentProps<typeof DialogPrimitive.Content> & {
  * A dialog with its title, an optional description and a close button. The close
  * button comes last, so the focus starts on the first field.
  */
-export function DialogContent({ title, description, width = 520, className, children, style, ...props }: DialogContentProps) {
+export function DialogContent({
+  title,
+  description,
+  width = 520,
+  className,
+  children,
+  style,
+  ...props
+}: DialogContentProps) {
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className={overlayClass} />
@@ -35,7 +43,9 @@ export function DialogContent({ title, description, width = 520, className, chil
         <div className="mb-5 pr-10">
           <DialogPrimitive.Title className="text-lg font-semibold tracking-[-0.01em]">{title}</DialogPrimitive.Title>
           {description ? (
-            <DialogPrimitive.Description className="mt-1 text-[13px] text-muted">{description}</DialogPrimitive.Description>
+            <DialogPrimitive.Description className="mt-1 text-[13px] text-muted">
+              {description}
+            </DialogPrimitive.Description>
           ) : null}
         </div>
         {children}

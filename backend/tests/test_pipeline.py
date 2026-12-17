@@ -1,7 +1,6 @@
 from datetime import timedelta
 
 import pytest
-
 from conftest import TODAY
 
 
@@ -48,7 +47,10 @@ def test_board_and_column_totals_and_late_flags(api):
     columns = {c["stage"]: c for c in b["columns"]}
     assert (columns["new"]["count"], columns["new"]["value"], columns["new"]["expected"]) == (1, 10_000, 1_000)
     assert (columns["proposal"]["count"], columns["proposal"]["value"], columns["proposal"]["expected"]) == (
-        2, 24_000, 13_000)
+        2,
+        24_000,
+        13_000,
+    )
     assert (columns["won"]["value"], columns["won"]["expected"]) == (7_000, 7_000)
     assert b["totals"] == {"open_value": 34_000, "expected": 14_000, "open_deals": 3, "late": 1}
     cards = {card["name"]: card for c in b["columns"] for card in c["cards"]}
@@ -130,12 +132,16 @@ def test_older_won_cards_keep_their_order_around_a_move(api, client, engine):
     mover = api.deal("Mover", stage="negotiation")
     move(client, mover["id"], "won", recent[0]["id"])
 
-    from sqlalchemy import select
     from accountable.tables import deals
+    from sqlalchemy import select
 
     with engine.connect() as conn:
-        order = [r.name for r in conn.execute(
-            select(deals.c.name).where(deals.c.stage == "won").order_by(deals.c.position, deals.c.id))]
+        order = [
+            r.name
+            for r in conn.execute(
+                select(deals.c.name).where(deals.c.stage == "won").order_by(deals.c.position, deals.c.id)
+            )
+        ]
     assert order == ["Old won 1", "Recent won 1", "Old won 0", "Recent won 0", "Mover", "Old won 2"]
     assert column(board(api), "won") == ["Recent won 1", "Recent won 0", "Mover"]
 

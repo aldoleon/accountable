@@ -1,9 +1,8 @@
-from fastapi.testclient import TestClient
-from sqlalchemy import delete
-
 from accountable import db
 from accountable.app import create_app
 from accountable.tables import activities, contacts, deals, organizations
+from fastapi.testclient import TestClient
+from sqlalchemy import delete
 
 
 def test_health(client):
@@ -23,9 +22,10 @@ def test_a_new_database_is_migrated_and_gets_the_sample_data(tmp_path, monkeypat
 
 def test_an_emptied_database_stays_empty_after_a_restart(tmp_path, monkeypatch, today):
     monkeypatch.setenv("ACCOUNTABLE_DB_PATH", str(tmp_path / "accountable.db"))
-    with TestClient(create_app()) as client:
+    app = create_app()
+    with TestClient(app) as client:
         assert client.get("/api/contacts").json()["total"] > 0
-        engine = client.app.state.engine
+        engine = app.state.engine
         with engine.begin() as conn:
             for table in (activities, deals, contacts, organizations):
                 conn.execute(delete(table))

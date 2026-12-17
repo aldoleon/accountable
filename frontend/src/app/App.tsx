@@ -1,20 +1,9 @@
 import { useEffect, useState } from 'react';
-import { createBrowserRouter, Outlet, ScrollRestoration } from 'react-router';
+import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { Button } from '@/components/ui/button';
-import { ContactPage } from '@/features/contacts/ContactPage';
-import { ContactsPage } from '@/features/contacts/ContactsPage';
-import { DashboardPage } from '@/features/dashboard/DashboardPage';
-import { DealForm } from '@/features/deals/DealForm';
-import { DealPage } from '@/features/deals/DealPage';
-import { DealsPage } from '@/features/deals/DealsPage';
-import { OrganizationPage } from '@/features/organizations/OrganizationPage';
-import { OrganizationsPage } from '@/features/organizations/OrganizationsPage';
-import { PipelinePage } from '@/features/pipeline/PipelinePage';
 import { UNREACHABLE } from '@/lib/api';
-import type { Stage } from '@/lib/stages';
-import type { LayoutContext } from './newDeal';
-import { TopBar } from './TopBar';
+import { routes } from './routes';
 
 /** How long to keep trying while the backend starts, before saying it can't be reached. */
 export const STARTUP_WAIT_MS = 15_000;
@@ -99,36 +88,7 @@ function StartScreen({ state, onRetry }: { state: Backend; onRetry: () => void }
   );
 }
 
-function Layout() {
-  const [newDeal, setNewDeal] = useState<{ open: boolean; stage?: Stage }>({ open: false });
-  const context: LayoutContext = { openNewDeal: (stage) => setNewDeal({ open: true, stage }) };
-  return (
-    <>
-      <TopBar onNewDeal={() => context.openNewDeal()} />
-      <main className="px-6 pt-7 pb-10">
-        <Outlet context={context} />
-      </main>
-      <DealForm open={newDeal.open} onOpenChange={(open) => setNewDeal((d) => ({ ...d, open }))} stage={newDeal.stage} />
-      <ScrollRestoration />
-    </>
-  );
-}
-
-const router = createBrowserRouter([
-  {
-    element: <Layout />,
-    children: [
-      { path: '/', element: <DashboardPage /> },
-      { path: '/organizations', element: <OrganizationsPage /> },
-      { path: '/organizations/:id', element: <OrganizationPage /> },
-      { path: '/contacts', element: <ContactsPage /> },
-      { path: '/contacts/:id', element: <ContactPage /> },
-      { path: '/deals', element: <DealsPage /> },
-      { path: '/deals/:id', element: <DealPage /> },
-      { path: '/pipeline', element: <PipelinePage /> },
-    ],
-  },
-]);
+const router = createBrowserRouter(routes);
 
 export function App() {
   const backend = useBackend();

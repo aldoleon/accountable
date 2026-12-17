@@ -1,6 +1,16 @@
 import { Draggable, Droppable, type DroppableProvided, type DroppableStateSnapshot } from '@hello-pangea/dnd';
 import { Plus } from 'lucide-react';
-import { createContext, forwardRef, memo, useContext, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  createContext,
+  forwardRef,
+  memo,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import { Link } from 'react-router';
 import { areEqual, VariableSizeList, type ListChildComponentProps } from 'react-window';
 import { StageDot } from '@/components/Badges';
@@ -78,7 +88,13 @@ export function StageColumn({ column, openValue, dragged, gap, onAdd, onOpen, on
         droppableId={stage}
         mode="virtual"
         renderClone={(provided, snapshot, rubric) => (
-          <DealCard card={column.cards[rubric.source.index]} provided={provided} snapshot={snapshot} onOpen={onOpen} onMove={onMove} />
+          <DealCard
+            card={column.cards[rubric.source.index]}
+            provided={provided}
+            snapshot={snapshot}
+            onOpen={onOpen}
+            onMove={onMove}
+          />
         )}
       >
         {(provided, snapshot) => (
@@ -106,7 +122,14 @@ const Row = memo(function Row({ index, style, data }: ListChildComponentProps<Ro
     return (
       <Draggable draggableId={String(card.id)} index={index} key={card.id}>
         {(provided, snapshot) => (
-          <DealCard card={card} provided={provided} snapshot={snapshot} virtualStyle={style} onOpen={data.onOpen} onMove={data.onMove} />
+          <DealCard
+            card={card}
+            provided={provided}
+            snapshot={snapshot}
+            virtualStyle={style}
+            onOpen={data.onOpen}
+            onMove={data.onMove}
+          />
         )}
       </Draggable>
     );
@@ -127,7 +150,10 @@ const Row = memo(function Row({ index, style, data }: ListChildComponentProps<Ro
 /** The Sea Green gap, drawn behind the cards inside the scrolling list. */
 const GapContext = createContext<Gap | null>(null);
 
-const Inner = forwardRef<HTMLDivElement, { style: CSSProperties; children?: ReactNode }>(function Inner({ style, children }, ref) {
+const Inner = forwardRef<HTMLDivElement, { style: CSSProperties; children?: ReactNode }>(function Inner(
+  { style, children },
+  ref,
+) {
   const gap = useContext(GapContext);
   return (
     <div ref={ref} style={{ ...style, height: Number(style.height) + LIST_TOP + LIST_BOTTOM }}>
@@ -154,51 +180,51 @@ type ListProps = CardActions & {
 function CardList({ column, provided, snapshot, dragged, gap, onOpen, onMove }: ListProps) {
   const box = useRef<HTMLDivElement>(null);
   const list = useRef<VariableSizeList<RowData>>(null);
-const [height, setHeight] = useState(0);
-const { cards, stage } = column;
-// A card dragged in from another column needs one more place at the end of this list.
-const extra = snapshot.isUsingPlaceholder && dragged ? 1 : 0;
-const linkIndex = isOpen(stage) ? null : cards.length + extra;
-const itemCount = cards.length + extra + (linkIndex === null ? 0 : 1);
+  const [height, setHeight] = useState(0);
+  const { cards, stage } = column;
+  // A card dragged in from another column needs one more place at the end of this list.
+  const extra = snapshot.isUsingPlaceholder && dragged ? 1 : 0;
+  const linkIndex = isOpen(stage) ? null : cards.length + extra;
+  const itemCount = cards.length + extra + (linkIndex === null ? 0 : 1);
 
-useLayoutEffect(() => {
-  const element = box.current;
-  if (!element) return;
-  const observer = new ResizeObserver(([entry]) => setHeight(Math.floor(entry.contentRect.height)));
-  observer.observe(element);
-  return () => observer.disconnect();
-}, []);
+  useLayoutEffect(() => {
+    const element = box.current;
+    if (!element) return;
+    const observer = new ResizeObserver(([entry]) => setHeight(Math.floor(entry.contentRect.height)));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
-// The list keeps each place's size; work them out again when the cards change.
-useLayoutEffect(() => list.current?.resetAfterIndex(0), [cards, extra, linkIndex]);
+  // The list keeps each place's size; work them out again when the cards change.
+  useLayoutEffect(() => list.current?.resetAfterIndex(0), [cards, extra, linkIndex]);
 
-const itemSize = (index: number) => {
-  const card = cards[index];
-  if (card) return cardHeight(card) + CARD_GAP;
-  if (index === linkIndex) return LINK_HEIGHT;
-  return dragged ? cardHeight(dragged) + CARD_GAP : 0;
-};
+  const itemSize = (index: number) => {
+    const card = cards[index];
+    if (card) return cardHeight(card) + CARD_GAP;
+    if (index === linkIndex) return LINK_HEIGHT;
+    return dragged ? cardHeight(dragged) + CARD_GAP : 0;
+  };
 
-return (
-  <div ref={box} className="min-h-0 flex-1">
-    <GapContext.Provider value={gap}>
-      {/* Always drawn, so the drop area has its element from the start. */}
-      <VariableSizeList<RowData>
-        ref={list}
-        outerRef={provided.innerRef}
-        height={height}
-        width="100%"
-        itemCount={itemCount}
-        itemSize={itemSize}
-        estimatedItemSize={CARD_GAP + CARD_HEIGHT.open}
-        itemData={{ cards, stage, linkIndex, onOpen, onMove }}
-        itemKey={(index, data) => data.cards[index]?.id ?? `place-${index}`}
-        innerElementType={Inner}
-        overscanCount={4}
-        className="[scrollbar-width:thin]"
-      >
-        {Row}
-      </VariableSizeList>
+  return (
+    <div ref={box} className="min-h-0 flex-1">
+      <GapContext.Provider value={gap}>
+        {/* Always drawn, so the drop area has its element from the start. */}
+        <VariableSizeList<RowData>
+          ref={list}
+          outerRef={provided.innerRef}
+          height={height}
+          width="100%"
+          itemCount={itemCount}
+          itemSize={itemSize}
+          estimatedItemSize={CARD_GAP + CARD_HEIGHT.open}
+          itemData={{ cards, stage, linkIndex, onOpen, onMove }}
+          itemKey={(index, data) => data.cards[index]?.id ?? `place-${index}`}
+          innerElementType={Inner}
+          overscanCount={4}
+          className="[scrollbar-width:thin]"
+        >
+          {Row}
+        </VariableSizeList>
       </GapContext.Provider>
     </div>
   );

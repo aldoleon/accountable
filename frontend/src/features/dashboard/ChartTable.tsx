@@ -49,7 +49,12 @@ export function niceScale(max: number, maxTicks: number) {
 export const TICK = { fontFamily: 'JetBrains Mono, ui-monospace, monospace', fontSize: 11, fill: '#52707B' };
 
 /** The label beside a highlighted point or bar: 12px JetBrains Mono semibold in ink. */
-export const NOTE = { fontFamily: 'JetBrains Mono, ui-monospace, monospace', fontSize: 12, fontWeight: 600, fill: '#073B4C' };
+export const NOTE = {
+  fontFamily: 'JetBrains Mono, ui-monospace, monospace',
+  fontSize: 12,
+  fontWeight: 600,
+  fill: '#073B4C',
+};
 
 /** The readout shown while hovering or focusing a month. */
 export function ChartTip({ figure, children }: { figure: string; children: ReactNode }) {

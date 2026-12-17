@@ -2,11 +2,10 @@
 
 from logging.config import fileConfig
 
-from alembic import context
-
 from accountable import config as app_config
 from accountable.db import make_engine
 from accountable.tables import metadata
+from alembic import context
 
 config = context.config
 if config.config_file_name is not None:

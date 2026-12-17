@@ -1,6 +1,6 @@
 The build is under way. Phases 1 to 8 of `docs/changes/mvp/plan.md` are done: the backend, the three tables, the forms, the record pages, the timelines, the dashboard and the pipeline, with their tests. Phase 9 is left: the accessibility scan (`e2e/accessibility.spec.ts`), the speed tests with 3,000 records (`e2e/speed.spec.ts`) and the by-hand checks.
 
-`npm test` runs every test and fails if any test fails. See `AGENTS.md` for details.
+`npm test` runs every test and fails if any test fails. `npm run check` runs the code checks and then `npm test`. See `AGENTS.md` for details.
 
 - Plan: `docs/intent.md` updated after an interview about scope, users, constraints and success (delete behaviour, stage probabilities, close dates, contact status, timelines, dashboard range, sample data theme, volume and accessibility).
 - Design: `docs/spec.md` written with the requirements, the design and the technical design, and 8 concerns at the top, now answered. The pipeline's Won and Lost columns show only the last 90 days, which differs from the intent. `docs/TECH_STACK.md` now says the fonts are served locally.
@@ -23,3 +23,22 @@ The build is under way. Phases 1 to 8 of `docs/changes/mvp/plan.md` are done: th
   - Section numbers are kept, since code comments cite them, such as "spec 1.3". The end-to-end speed and accessibility tests are marked in the spec as still to write.
   - `AGENTS.md` says to read the spec first and only the current branch's folder in `docs/changes/`. `docs/REVIEW.md` flags code the spec doesn't describe.
 - Harness: `docs/STANDARDS.md` added, with how code is written in this repo. `AGENTS.md` points to it, and `docs/REVIEW.md` checks each change against it.
+- Harness: `npm run check` added, with `npm run check:quick` (no end-to-end tests) and `npm run format`. It runs Prettier and ESLint on the frontend, the end-to-end tests and the scripts; ruff format and ruff check on the backend; tsc and ty; gitleaks; then `npm test`. `scripts/steps.mjs` is the runner `npm test` and `npm run check` share.
+  - ESLint uses the recommended rules of typescript-eslint, React Hooks and jsx-a11y-x, with warnings counted as failures. ruff uses its default rules. Both limit cyclomatic complexity to 15.
+  - The unit tests fail below 80% line coverage: pytest-cov for the backend, Vitest's V8 coverage for the frontend.
+  - gitleaks scans the git history and every file in the folder. It skips the git-ignored `.env` and `.venv`, whose installed packages have two false positives. gitleaks is installed by hand, like uv.
+  - TypeScript 7 has no API yet, so the root installs `@typescript/typescript6` as `typescript` for typescript-eslint. The frontend keeps TypeScript 7 for `tsc`.
+  - eslint-plugin-jsx-a11y doesn't support ESLint 10 and hasn't been released since 2024, so ESLint uses the ESLint community's fork, eslint-plugin-jsx-a11y-x.
+  - Prettier keeps each file's line endings, because git on Windows checks files out with CRLF.
+- Harness: fixed what the checks found, with no rule turned off.
+  - Formatting: Prettier and ruff format, at 120 columns, as the code was written.
+  - ruff: sorted imports, `datetime.UTC`, `X | Y` types, and an unused variable removed. TRY004 asked the field rules to raise TypeError, which Pydantic turns into a 500, so the field rules now raise Pydantic's own error through `fields.invalid()`, and `app.py` reads its message.
+  - ty: list parameters are `Sequence` and `Mapping`, new records' ids come from `INSERT ... RETURNING`, and `MoveIn.stage` is a `str`.
+  - Complexity: split `request` in `lib/api.ts`, the delete dialog's wording, the table's header cell, and the contact and organization forms' starting values.
+  - React Hooks: the search box follows its value during render and uses `useEffectEvent`, the activity form uses `useWatch`, and the deal card takes its drag props apart before using them.
+  - Accessibility: a table row ignores clicks on a link or button inside it, so `RowActions` and the links in rows no longer stop the click themselves. Ctrl+Enter is on the activity form's fields, not the form. The deal card says it's a button, the record picker names its list with `aria-controls`, and the delete dialog's Cancel gets the focus from Radix rather than `autoFocus`.
+  - `Column` in `DataTable.tsx` is the type TanStack's column helper returns, so the code has no `any` of its own.
+- Test: frontend unit coverage went from 51% to 92% of lines, with new tests for the pipeline page, each record page and its timeline, the organizations and deals tables, and the start-up screen. The backend's was already 97%.
+  - `src/app/routes.tsx` now holds the layout and the pages, so `renderRoutes` (`src/test/renderRoutes.tsx`) renders the whole app in a test. Shared sample records are in `src/test/samples.ts`.
+  - Vitest bundles the dependencies once, and allows 15 seconds a test and 5 seconds for `findBy` and `waitFor`. With every file running at once under coverage, page tests timed out at the defaults of 5 seconds and 1 second. No existing test was changed.
+- Fix: a sort, filter or page change made just as a typed search landed could undo one of the two, because React Router's `setSearchParams` builds on the params of the last render. The deals end-to-end test caught it, clicking Value just as the cleared search landed: the table sorted ascending under a heading marked descending. `useTableParams` now builds each change on the newest params, and `useTableParams.test.tsx` makes two changes in one click.

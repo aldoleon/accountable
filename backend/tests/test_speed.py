@@ -5,9 +5,8 @@ import statistics
 import time
 
 import pytest
-from fastapi.testclient import TestClient
-
 from accountable import contacts, db, deals, organizations, seed
+from fastapi.testclient import TestClient
 
 BUDGET_MS = 150
 BULK = 3000

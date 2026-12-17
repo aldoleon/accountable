@@ -66,7 +66,14 @@ export function changeStage(card: Card, stage: Stage, today: string): Card {
   if (card.stage === stage) return card;
   const closeDate = stage === 'won' || stage === 'lost' ? today : card.close_date;
   const daysLate = isOpen(stage) ? Math.max(0, differenceInCalendarDays(toDate(today), toDate(closeDate))) : 0;
-  return { ...card, stage, probability: usualProbability(stage), close_date: closeDate, late: daysLate > 0, days_late: daysLate };
+  return {
+    ...card,
+    stage,
+    probability: usualProbability(stage),
+    close_date: closeDate,
+    late: daysLate > 0,
+    days_late: daysLate,
+  };
 }
 
 export function findCard(board: Board, id: number) {
@@ -86,7 +93,10 @@ export function moveCard(board: Board, id: number, stage: Stage, index: number, 
   const found = findCard(board, id);
   if (!found) return null;
   const moved = changeStage(found.card, stage, today);
-  const columns = board.columns.map((column) => ({ stage: column.stage, cards: column.cards.filter((c) => c.id !== id) }));
+  const columns = board.columns.map((column) => ({
+    stage: column.stage,
+    cards: column.cards.filter((c) => c.id !== id),
+  }));
   const target = columns.find((c) => c.stage === stage)!;
   const place = Math.max(0, Math.min(index, target.cards.length));
   target.cards.splice(place, 0, moved);

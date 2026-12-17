@@ -23,8 +23,29 @@ packages = ["backend/accountable"]
 testpaths = ["backend/tests"]
 addopts = "-q"
 
+# Measured when the tests run with --cov, as `npm run test:backend` does.
+[tool.coverage.run]
+source = ["backend/accountable"]
+
+[tool.coverage.report]
+fail_under = 80
+skip_covered = true
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+# Ruff's default rules, plus the limit on each function's cyclomatic complexity.
+extend-select = ["C901"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
 [dependency-groups]
 dev = [
     "httpx2>=2.18.1",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.7",
+    "ty>=1.4.0",
 ]

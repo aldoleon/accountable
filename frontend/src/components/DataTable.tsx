@@ -1,6 +1,6 @@
-import { createColumnHelper, rowSortingFeature, tableFeatures, useTable, type ColumnDef, type RowData } from '@tanstack/react-table';
+import { createColumnHelper, rowSortingFeature, tableFeatures, useTable, type RowData } from '@tanstack/react-table';
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, type MouseEvent, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { pageRange } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -16,10 +16,24 @@ export type ColumnMeta = {
 
 export const features = tableFeatures({ rowSortingFeature, columnMeta: {} as ColumnMeta });
 export type Features = typeof features;
-export type Column<T extends RowData> = ColumnDef<Features, T, any>; // any: each column has its own value type
-
 export function columnHelper<T extends RowData>() {
   return createColumnHelper<Features, T>();
+}
+
+/** A column as the helper's `columns()` makes them, each with its own value type. */
+export type Column<T extends RowData> = ReturnType<ReturnType<typeof columnHelper<T>>['columns']>[number];
+
+const ARIA_SORT = { asc: 'ascending', desc: 'descending' } as const;
+
+function SortIcon({ sorted }: { sorted: SortDir | null }) {
+  if (sorted === 'asc') return <ArrowUp aria-hidden="true" className="size-3.5" />;
+  if (sorted === 'desc') return <ArrowDown aria-hidden="true" className="size-3.5" />;
+  return <ArrowUpDown aria-hidden="true" className="size-3.5 opacity-50" />;
+}
+
+/** Clicks on a link or a button in a row do their own thing, rather than open the row. */
+function isOnControl(event: MouseEvent<HTMLElement>) {
+  return event.target instanceof Element && event.target.closest('a, button') !== null;
 }
 
 type DataTableProps<T extends RowData> = {
@@ -98,7 +112,7 @@ export function DataTable<T extends RowData>({
                     <th
                       key={header.id}
                       scope="col"
-                      aria-sort={sortable ? (sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none') : undefined}
+                      aria-sort={sortable ? (sorted ? ARIA_SORT[sorted] : 'none') : undefined}
                       style={meta?.width ? { width: meta.width } : undefined}
                       className={cn(
                         'px-3 pt-2 pb-2.5 text-[13px] font-medium whitespace-nowrap text-muted',
@@ -116,13 +130,7 @@ export function DataTable<T extends RowData>({
                           )}
                         >
                           <table.FlexRender header={header} />
-                          {sorted === 'asc' ? (
-                            <ArrowUp aria-hidden="true" className="size-3.5" />
-                          ) : sorted === 'desc' ? (
-                            <ArrowDown aria-hidden="true" className="size-3.5" />
-                          ) : (
-                            <ArrowUpDown aria-hidden="true" className="size-3.5 opacity-50" />
-                          )}
+                          <SortIcon sorted={sorted} />
                         </button>
                       ) : (
                         <table.FlexRender header={header} />
@@ -158,7 +166,9 @@ export function DataTable<T extends RowData>({
                 <tr
                   key={row.id}
                   tabIndex={0}
-                  onClick={() => onOpen(row.original)}
+                  onClick={(event) => {
+                    if (!isOnControl(event)) onOpen(row.original);
+                  }}
                   onKeyDown={(event) => {
                     if (event.key === 'Enter' && event.target === event.currentTarget) onOpen(row.original);
                   }}
@@ -193,10 +203,22 @@ export function DataTable<T extends RowData>({
             {pageRange(page, pageSize, total)}
           </p>
           <div className="flex gap-2">
-            <Button variant="secondary" size="sm" className="bg-panel" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="bg-panel"
+              disabled={page <= 1}
+              onClick={() => onPage(page - 1)}
+            >
               Previous
             </Button>
-            <Button variant="secondary" size="sm" className="bg-panel" disabled={page >= pages} onClick={() => onPage(page + 1)}>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="bg-panel"
+              disabled={page >= pages}
+              onClick={() => onPage(page + 1)}
+            >
               Next
             </Button>
           </div>
@@ -208,13 +230,5 @@ export function DataTable<T extends RowData>({
 
 /** Edit and Delete as icon buttons at the end of a row, named for screen readers. */
 export function RowActions({ children }: { children: ReactNode }) {
-  return (
-    <div
-      className="flex justify-end gap-1"
-      onClick={(event) => event.stopPropagation()}
-      onKeyDown={(event) => event.stopPropagation()}
-    >
-      {children}
-    </div>
-  );
+  return <div className="flex justify-end gap-1">{children}</div>;
 }

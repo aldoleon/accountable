@@ -56,5 +56,20 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     css: false,
+    // A page's first render in jsdom can take seconds while every test file runs at once.
+    testTimeout: 15_000,
+    // Bundles the dependencies once, so each test file doesn't load lucide-react's,
+    // radix-ui's and recharts' hundreds of modules one by one.
+    deps: { optimizer: { client: { enabled: true } } },
+    // Measured when the tests run with --coverage, as `npm run test:frontend` does.
+    // Lines, as the backend's coverage counts them.
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**'],
+      reporter: ['text'],
+      skipFull: true,
+      thresholds: { lines: 80 },
+    },
   },
 });

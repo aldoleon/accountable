@@ -1,0 +1,8 @@
+# Prettier formats the code only: the frontend, the end-to-end tests and the scripts.
+# The docs, the course material and the lock files keep their own layout.
+# Prettier also skips everything in .gitignore.
+/*
+!/frontend/
+!/e2e/
+!/scripts/
+!/eslint.config.js

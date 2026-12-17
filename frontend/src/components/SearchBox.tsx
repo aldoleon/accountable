@@ -1,5 +1,5 @@
 import { Search, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { fieldClass } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
@@ -21,20 +21,24 @@ export function SearchBox({
   className?: string;
 }) {
   const [text, setText] = useState(value);
+  const [followed, setFollowed] = useState(value);
   const input = useRef<HTMLInputElement>(null);
-  const latest = useRef(onChange);
-  latest.current = onChange;
 
   // Follow the search when it changes from outside, such as the back button or a clear.
-  useEffect(() => {
+  if (value !== followed) {
+    setFollowed(value);
     setText(value);
-  }, [value]);
+  }
 
+  const search = useEffectEvent((typed: string) => {
+    if (typed !== value) onChange(typed);
+  });
+
+  // Only typing starts the wait.
   useEffect(() => {
-    if (text === value) return;
-    const timer = setTimeout(() => latest.current(text), SEARCH_DELAY_MS);
+    const timer = setTimeout(() => search(text), SEARCH_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [text]); // Only typing starts the wait.
+  }, [text]);
 
   useEffect(() => {
     function jump(event: KeyboardEvent) {
@@ -52,7 +56,10 @@ export function SearchBox({
 
   return (
     <div className={cn('relative w-80', className)}>
-      <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
+      <Search
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted"
+      />
       <input
         ref={input}
         type="text"
@@ -65,7 +72,7 @@ export function SearchBox({
           if (event.key === 'Escape' && text) {
             event.preventDefault();
             setText('');
-            latest.current('');
+            onChange('');
           }
         }}
         className={cn(fieldClass, 'h-10 bg-panel pr-9 pl-9')}
@@ -76,7 +83,7 @@ export function SearchBox({
           aria-label="Clear search"
           onClick={() => {
             setText('');
-            latest.current('');
+            onChange('');
             input.current?.focus();
           }}
           className="absolute top-1/2 right-1.5 grid size-7 -translate-y-1/2 place-items-center rounded-md text-muted hover:bg-page"

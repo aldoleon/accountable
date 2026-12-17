@@ -9,7 +9,7 @@ one transaction, hidden older Won and Lost cards included, so they keep their or
 from __future__ import annotations
 
 from datetime import date, timedelta
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter
 from pydantic import BaseModel
@@ -58,7 +58,7 @@ class Board(BaseModel):
 
 
 class MoveIn(BaseModel):
-    stage: Annotated[str | None, fields.choice(STAGES, "Pick a stage")] = fields.required()
+    stage: Annotated[str, fields.choice(STAGES, "Pick a stage")] = fields.required()
     after_id: Annotated[int | None, fields.record_id("Pick a card to go after")] = None
 
 
@@ -67,7 +67,12 @@ def board(conn: Connection) -> dict:
     since = today - timedelta(days=BOARD_DAYS)
     rows = conn.execute(
         select(
-            deals.c.id, deals.c.name, deals.c.stage, deals.c.value, deals.c.probability, deals.c.close_date,
+            deals.c.id,
+            deals.c.name,
+            deals.c.stage,
+            deals.c.value,
+            deals.c.probability,
+            deals.c.close_date,
             organizations.c.name.label("organization_name"),
         )
         .outerjoin(organizations, deals.c.organization_id == organizations.c.id)
@@ -81,15 +86,17 @@ def board(conn: Connection) -> dict:
         card["days_late"] = days_late(card["stage"], card["close_date"], today)
         columns[card["stage"]].append(card)
 
-    result = []
+    result: list[dict[str, Any]] = []
     for stage, cards in columns.items():
-        result.append({
-            "stage": stage,
-            "cards": cards,
-            "count": len(cards),
-            "value": sum(c["value"] for c in cards),
-            "expected": sum(c["value"] * c["probability"] / 100 for c in cards),
-        })
+        result.append(
+            {
+                "stage": stage,
+                "cards": cards,
+                "count": len(cards),
+                "value": sum(c["value"] for c in cards),
+                "expected": sum(c["value"] * c["probability"] / 100 for c in cards),
+            }
+        )
     open_columns = [c for c in result if c["stage"] in OPEN_STAGES]
     return {
         "columns": result,
@@ -141,12 +148,26 @@ def board_route(engine: EngineDep):
 def move_route(deal_id: int, body: MoveIn, engine: EngineDep):
     with engine.begin() as conn:
         move_deal(conn, deal_id, body.stage, body.after_id)
-        row = conn.execute(
-            select(deals.c.id, deals.c.name, deals.c.stage, deals.c.value, deals.c.probability, deals.c.close_date,
-                   organizations.c.name.label("organization_name"))
-            .outerjoin(organizations, deals.c.organization_id == organizations.c.id)
-            .where(deals.c.id == deal_id)
-        ).mappings().one()
+        row = (
+            conn.execute(
+                select(
+                    deals.c.id,
+                    deals.c.name,
+                    deals.c.stage,
+                    deals.c.value,
+                    deals.c.probability,
+                    deals.c.close_date,
+                    organizations.c.name.label("organization_name"),
+                )
+                .outerjoin(organizations, deals.c.organization_id == organizations.c.id)
+                .where(deals.c.id == deal_id)
+            )
+            .mappings()
+            .one()
+        )
         today = config.today()
-        return {**row, "late": is_late(row["stage"], row["close_date"], today),
-                "days_late": days_late(row["stage"], row["close_date"], today)}
+        return {
+            **row,
+            "late": is_late(row["stage"], row["close_date"], today),
+            "days_late": days_late(row["stage"], row["close_date"], today),
+        }

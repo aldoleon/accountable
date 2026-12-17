@@ -6,12 +6,25 @@ const TODAY = '2026-12-11';
 
 function card(id: number, stage: Stage, value: number, probability: number, close_date = '2027-01-15'): Card {
   const late = close_date < TODAY && !['won', 'lost'].includes(stage);
-  return { id, name: `Deal ${id}`, organization_name: 'Northwind Supply', stage, value, probability, close_date, late, days_late: late ? 3 : 0 };
+  return {
+    id,
+    name: `Deal ${id}`,
+    organization_name: 'Northwind Supply',
+    stage,
+    value,
+    probability,
+    close_date,
+    late,
+    days_late: late ? 3 : 0,
+  };
 }
 
 function makeBoard() {
   return withTotals([
-    { stage: 'new', cards: [card(1, 'new', 10_000, 10), card(2, 'new', 20_000, 10), card(3, 'new', 5_000, 10, '2026-12-08')] },
+    {
+      stage: 'new',
+      cards: [card(1, 'new', 10_000, 10), card(2, 'new', 20_000, 10), card(3, 'new', 5_000, 10, '2026-12-08')],
+    },
     { stage: 'qualified', cards: [card(4, 'qualified', 40_000, 25)] },
     { stage: 'proposal', cards: [] },
     { stage: 'negotiation', cards: [card(5, 'negotiation', 8_000, 75)] },
@@ -64,7 +77,13 @@ describe('moveCard', () => {
     expect(won.card).toMatchObject({ stage: 'won', probability: 100, close_date: TODAY, late: false, days_late: 0 });
 
     const reopened = moveCard(makeBoard(), 6, 'negotiation', 0, TODAY)!;
-    expect(reopened.card).toMatchObject({ stage: 'negotiation', probability: 75, close_date: '2026-12-01', late: true, days_late: 10 });
+    expect(reopened.card).toMatchObject({
+      stage: 'negotiation',
+      probability: 75,
+      close_date: '2026-12-01',
+      late: true,
+      days_late: 10,
+    });
   });
 
   it('works out the totals again after a move', () => {

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 import time as _time
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -42,11 +42,11 @@ def now() -> datetime:
     """The current time in UTC, on the fixed day when ACCOUNTABLE_TODAY is set."""
     fixed = _fixed_today()
     if fixed is None:
-        return datetime.now(timezone.utc)
+        return datetime.now(UTC)
     noon = datetime.combine(fixed, time(12, 0)).astimezone()
-    return noon.astimezone(timezone.utc) + timedelta(seconds=_time.monotonic() - _started)
+    return noon.astimezone(UTC) + timedelta(seconds=_time.monotonic() - _started)
 
 
 def local_midnight_utc(day: date) -> datetime:
     """The start of a local calendar day, in UTC, for comparing with stored times."""
-    return datetime.combine(day, time(0, 0)).astimezone().astimezone(timezone.utc)
+    return datetime.combine(day, time(0, 0)).astimezone().astimezone(UTC)

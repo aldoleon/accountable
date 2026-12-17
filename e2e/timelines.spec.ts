@@ -5,7 +5,10 @@ startFromSampleData();
 /** An organization with one contact, who is the main contact on one deal. */
 async function makeRecords(tag: string) {
   const org = await apiSend<{ id: number }>('POST', '/api/organizations', { name: `${tag} Holdings` });
-  const contact = await apiSend<{ id: number }>('POST', '/api/contacts', { name: `Tess ${tag}`, organization_id: org.id });
+  const contact = await apiSend<{ id: number }>('POST', '/api/contacts', {
+    name: `Tess ${tag}`,
+    organization_id: org.id,
+  });
   const deal = await apiSend<{ id: number }>('POST', '/api/deals', {
     name: `${tag} rollout`,
     value: 30000,

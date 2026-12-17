@@ -41,22 +41,39 @@ export function OrganizationsPage() {
         cell: (info) => {
           const url = info.getValue();
           return url ? (
-            <a href={url} target="_blank" rel="noreferrer" className="text-link hover:underline" onClick={(e) => e.stopPropagation()}>
+            <a href={url} target="_blank" rel="noreferrer" className="text-link hover:underline">
               {siteName(url)}
             </a>
           ) : null;
         },
       }),
-      helper.accessor('contact_count', { header: 'Contacts', meta: { align: 'right' }, cell: (info) => count(info.getValue()) }),
-      helper.accessor('open_deal_count', { header: 'Open deals', meta: { align: 'right' }, cell: (info) => count(info.getValue()) }),
-      helper.accessor('open_value', { header: 'Open value', meta: { align: 'right' }, cell: (info) => money(info.getValue()) }),
+      helper.accessor('contact_count', {
+        header: 'Contacts',
+        meta: { align: 'right' },
+        cell: (info) => count(info.getValue()),
+      }),
+      helper.accessor('open_deal_count', {
+        header: 'Open deals',
+        meta: { align: 'right' },
+        cell: (info) => count(info.getValue()),
+      }),
+      helper.accessor('open_value', {
+        header: 'Open value',
+        meta: { align: 'right' },
+        cell: (info) => money(info.getValue()),
+      }),
       helper.display({
         id: 'actions',
         header: () => <span className="sr-only">Actions</span>,
         meta: { width: '88px' },
         cell: ({ row }) => (
           <RowActions>
-            <Button variant="ghost" size="icon" aria-label={`Edit ${row.original.name}`} onClick={() => setForm({ open: true, organization: row.original })}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={`Edit ${row.original.name}`}
+              onClick={() => setForm({ open: true, organization: row.original })}
+            >
               <Pencil aria-hidden="true" />
             </Button>
             <Button
@@ -83,7 +100,11 @@ export function OrganizationsPage() {
 
   return (
     <>
-      <PageHeader title="Organizations" context={list.data ? plural(list.data.total, 'organization') : undefined} actions={add} />
+      <PageHeader
+        title="Organizations"
+        context={list.data ? plural(list.data.total, 'organization') : undefined}
+        actions={add}
+      />
       <div className="mb-4 flex items-center gap-3">
         <SearchBox value={table.q} onChange={table.setSearch} placeholder="Search organizations" />
       </div>

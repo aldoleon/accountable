@@ -41,7 +41,11 @@ export function Timeline({ kind, id }: { kind: RecordKind; id: number }) {
         )}
         {timeline.hasNextPage ? (
           <div className="mt-3 flex justify-center">
-            <Button variant="secondary" onClick={() => void timeline.fetchNextPage()} disabled={timeline.isFetchingNextPage}>
+            <Button
+              variant="secondary"
+              onClick={() => void timeline.fetchNextPage()}
+              disabled={timeline.isFetchingNextPage}
+            >
               Show older
             </Button>
           </div>

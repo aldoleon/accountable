@@ -1,4 +1,10 @@
-import { DragDropContext, type DragStart, type DragUpdate, type DropResult, type ResponderProvided } from '@hello-pangea/dnd';
+import {
+  DragDropContext,
+  type DragStart,
+  type DragUpdate,
+  type DropResult,
+  type ResponderProvided,
+} from '@hello-pangea/dnd';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useNewDeal } from '@/app/newDeal';
@@ -74,7 +80,9 @@ export function PipelinePage() {
     const card = board && findCard(board, id);
     if (!card) return;
     if (!to || (to.droppableId === from.droppableId && to.index === from.index)) {
-      provided.announce(`${card.card.name} is back in ${stageName(from.droppableId as Stage)}, position ${from.index + 1}.`);
+      provided.announce(
+        `${card.card.name} is back in ${stageName(from.droppableId as Stage)}, position ${from.index + 1}.`,
+      );
       return;
     }
     move(id, to.droppableId as Stage, to.index);
@@ -94,9 +102,16 @@ export function PipelinePage() {
         ) : null}
       </div>
       {query.isPending ? <p className="py-10 text-center text-muted">Loading...</p> : null}
-      {query.isError ? <ErrorState className="panel" message={messageFor(query.error)} onRetry={() => void query.refetch()} /> : null}
+      {query.isError ? (
+        <ErrorState className="panel" message={messageFor(query.error)} onRetry={() => void query.refetch()} />
+      ) : null}
       {board ? (
-        <DragDropContext onDragStart={onDragStart} onDragUpdate={onDragUpdate} onDragEnd={onDragEnd} dragHandleUsageInstructions={INSTRUCTIONS}>
+        <DragDropContext
+          onDragStart={onDragStart}
+          onDragUpdate={onDragUpdate}
+          onDragEnd={onDragEnd}
+          dragHandleUsageInstructions={INSTRUCTIONS}
+        >
           <div className="grid h-[calc(100vh-196px)] min-h-[480px] grid-cols-[repeat(6,minmax(210px,1fr))] gap-3.5">
             {board.columns.map((column) => (
               <StageColumn

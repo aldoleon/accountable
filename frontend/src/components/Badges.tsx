@@ -31,7 +31,12 @@ const STATUS_STYLE: Record<Status, string> = {
 
 export function StatusChip({ status }: { status: Status }) {
   return (
-    <span className={cn('inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap', STATUS_STYLE[status])}>
+    <span
+      className={cn(
+        'inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap',
+        STATUS_STYLE[status],
+      )}
+    >
       {STATUS_NAMES[status]}
     </span>
   );

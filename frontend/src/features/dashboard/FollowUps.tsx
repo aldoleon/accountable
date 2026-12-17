@@ -27,7 +27,9 @@ export function FollowUps({ followUps }: { followUps: Dashboard['follow_ups'] })
       </h2>
       <div className="mt-3 mb-2 flex gap-2.5">
         <div className="flex-1 rounded-[12px] bg-soft px-3 py-2.5">
-          <b className="num block text-[22px] leading-[normal] font-semibold text-raspberry-text">{count(followUps.overdue.length)}</b>
+          <b className="num block text-[22px] leading-[normal] font-semibold text-raspberry-text">
+            {count(followUps.overdue.length)}
+          </b>
           <span className="text-[12px] text-muted">Overdue</span>
         </div>
         <div className="flex-1 rounded-[12px] bg-soft px-3 py-2.5">
@@ -57,7 +59,9 @@ export function FollowUps({ followUps }: { followUps: Dashboard['follow_ups'] })
           </div>
         );
       })}
-      {followUps.upcoming.length === 0 ? <p className="mt-3.5 text-[13px] text-muted">Nothing due in the next 7 days.</p> : null}
+      {followUps.upcoming.length === 0 ? (
+        <p className="mt-3.5 text-[13px] text-muted">Nothing due in the next 7 days.</p>
+      ) : null}
     </section>
   );
 }
@@ -74,7 +78,8 @@ function FollowUpRow({ item }: { item: FollowUp }) {
         checked={update.isPending || update.isSuccess}
         disabled={update.isPending}
         onCheckedChange={(checked) =>
-          checked === true && update.mutate({ id: item.id, done: true }, { onError: (error) => toast.error(messageFor(error)) })
+          checked === true &&
+          update.mutate({ id: item.id, done: true }, { onError: (error) => toast.error(messageFor(error)) })
         }
       />
       <div className="min-w-0">
@@ -88,7 +93,10 @@ function FollowUpRow({ item }: { item: FollowUp }) {
       <time
         dateTime={item.follow_up_date}
         title={longDate(item.follow_up_date)}
-        className={cn('num mt-0.5 text-[12px] font-medium whitespace-nowrap', item.group === 'overdue' ? 'text-raspberry-text' : 'text-muted')}
+        className={cn(
+          'num mt-0.5 text-[12px] font-medium whitespace-nowrap',
+          item.group === 'overdue' ? 'text-raspberry-text' : 'text-muted',
+        )}
       >
         {item.group === 'today' ? 'Today' : shortDate(item.follow_up_date)}
       </time>

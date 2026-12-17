@@ -36,8 +36,18 @@ def test_new_deal_keeps_what_was_sent(api):
     assert deal["close_date"] == "2027-03-01"
 
 
-@pytest.mark.parametrize("value, ok", [(0, True), (1_000_000_000, True), (-1, False), (1_000_000_001, False),
-                                        (12.5, False), ("abc", False), (None, False)])
+@pytest.mark.parametrize(
+    "value, ok",
+    [
+        (0, True),
+        (1_000_000_000, True),
+        (-1, False),
+        (1_000_000_001, False),
+        (12.5, False),
+        ("abc", False),
+        (None, False),
+    ],
+)
 def test_value_from_0_to_a_billion(client, value, ok):
     response = client.post("/api/deals", json={"name": "Deal", "value": value})
     assert (response.status_code == 201) is ok

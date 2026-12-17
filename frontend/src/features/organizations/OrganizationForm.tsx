@@ -40,18 +40,29 @@ export function OrganizationForm({ open, onOpenChange, organization, onSaved }: 
   );
 }
 
-function OrganizationFields({ organization, onSaved }: { organization?: Organization; onSaved: (o: OrganizationDetail) => void }) {
+/** The form's starting values: the organization's own, or empty. */
+function startingValues(organization?: Organization): Values {
+  return {
+    name: organization?.name ?? '',
+    website: organization?.website ?? '',
+    industry: organization?.industry ?? '',
+    notes: organization?.notes ?? '',
+  };
+}
+
+function OrganizationFields({
+  organization,
+  onSaved,
+}: {
+  organization?: Organization;
+  onSaved: (o: OrganizationDetail) => void;
+}) {
   const save = useSaveOrganization(organization?.id);
   const industries = useIndustries(true);
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     mode: 'onTouched',
-    defaultValues: {
-      name: organization?.name ?? '',
-      website: organization?.website ?? '',
-      industry: organization?.industry ?? '',
-      notes: organization?.notes ?? '',
-    },
+    defaultValues: startingValues(organization),
   });
   const errors = form.formState.errors;
 

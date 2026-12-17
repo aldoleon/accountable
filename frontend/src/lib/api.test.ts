@@ -4,11 +4,12 @@ import { ApiError, UNREACHABLE, api } from './api';
 function respond(status: number, body?: unknown, contentType = 'application/json') {
   vi.stubGlobal(
     'fetch',
-    vi.fn(async () =>
-      new Response(body === undefined ? null : typeof body === 'string' ? body : JSON.stringify(body), {
-        status,
-        headers: { 'content-type': contentType },
-      }),
+    vi.fn(
+      async () =>
+        new Response(body === undefined ? null : typeof body === 'string' ? body : JSON.stringify(body), {
+          status,
+          headers: { 'content-type': contentType },
+        }),
     ),
   );
 }
@@ -53,7 +54,10 @@ describe('api', () => {
   });
 
   it('turns a network failure into the "Couldn\'t reach Accountable" message', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('Failed to fetch'))));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Promise.reject(new TypeError('Failed to fetch'))),
+    );
     const error = await failure(api.get('/dashboard'));
     expect(error).toBeInstanceOf(ApiError);
     expect(error.message).toBe(UNREACHABLE);

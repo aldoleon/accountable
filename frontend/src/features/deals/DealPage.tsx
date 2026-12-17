@@ -21,7 +21,15 @@ export function DealPage() {
 
   if (query.isPending) return <p className="py-10 text-center text-muted">Loading...</p>;
   if (query.isError)
-    return <RecordProblem error={query.error} what="Deal" back="/deals" backLabel="Deals" onRetry={() => void query.refetch()} />;
+    return (
+      <RecordProblem
+        error={query.error}
+        what="Deal"
+        back="/deals"
+        backLabel="Deals"
+        onRetry={() => void query.refetch()}
+      />
+    );
   const deal = query.data;
 
   return (

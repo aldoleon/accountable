@@ -36,10 +36,9 @@ export function withParams(path: string, params?: Params) {
   return query ? `${path}?${query}` : path;
 }
 
-export async function request<T>(method: Method, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
-  let response: Response;
+async function send(method: Method, path: string, body: unknown, signal?: AbortSignal) {
   try {
-    response = await fetch(`/api${path}`, {
+    return await fetch(`/api${path}`, {
       method,
       headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -49,23 +48,33 @@ export async function request<T>(method: Method, path: string, body?: unknown, s
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
     throw new ApiError(UNREACHABLE, 0);
   }
-  if (response.status === 204) return undefined as T;
+}
 
-  const isJson = response.headers.get('content-type')?.includes('application/json');
-  const data = isJson ? await response.json().catch(() => null) : null;
-  if (response.ok) return data as T;
+type ErrorBody = { errors?: FieldErrors; detail?: unknown } | null;
 
-  if (response.status === 422 && data?.errors) {
-    const errors = data.errors as FieldErrors;
-    throw new ApiError(Object.values(errors)[0] ?? SOMETHING_WRONG, 422, errors);
+/** The error for a failed response: the field errors of a 422, or the server's message. */
+function failure(status: number, isJson: boolean, data: ErrorBody) {
+  if (status === 422 && data?.errors) {
+    return new ApiError(Object.values(data.errors)[0] ?? SOMETHING_WRONG, 422, data.errors);
   }
   // The dev server's proxy answers with a bare 5xx when the backend isn't running.
-  if (!isJson && response.status >= 500) throw new ApiError(UNREACHABLE, 0);
-  throw new ApiError(typeof data?.detail === 'string' ? data.detail : SOMETHING_WRONG, response.status);
+  if (!isJson && status >= 500) return new ApiError(UNREACHABLE, 0);
+  return new ApiError(typeof data?.detail === 'string' ? data.detail : SOMETHING_WRONG, status);
+}
+
+export async function request<T>(method: Method, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+  const response = await send(method, path, body, signal);
+  if (response.status === 204) return undefined as T;
+
+  const isJson = response.headers.get('content-type')?.includes('application/json') ?? false;
+  const data = isJson ? await response.json().catch(() => null) : null;
+  if (response.ok) return data as T;
+  throw failure(response.status, isJson, data);
 }
 
 export const api = {
-  get: <T>(path: string, params?: Params, signal?: AbortSignal) => request<T>('GET', withParams(path, params), undefined, signal),
+  get: <T>(path: string, params?: Params, signal?: AbortSignal) =>
+    request<T>('GET', withParams(path, params), undefined, signal),
   post: <T>(path: string, body?: unknown) => request<T>('POST', path, body ?? {}),
   patch: <T>(path: string, body: unknown) => request<T>('PATCH', path, body),
   delete: (path: string) => request<void>('DELETE', path),

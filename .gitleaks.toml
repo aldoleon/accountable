@@ -1,0 +1,8 @@
+# gitleaks scans the git history and every file in the working folder.
+# It uses its default rules, and skips two folders that git ignores.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The local .env holds this computer's own secrets, and .venv holds the installed Python packages"
+paths = ['''^\.env$''', '''^\.venv/''']

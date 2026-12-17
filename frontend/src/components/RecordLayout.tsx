@@ -16,7 +16,17 @@ export function BackLink({ to, children }: { to: string; children: string }) {
 }
 
 /** A record page's header panel: its name, key facts and actions. */
-export function RecordHeader({ title, badge, facts, actions }: { title: string; badge?: ReactNode; facts: ReactNode; actions: ReactNode }) {
+export function RecordHeader({
+  title,
+  badge,
+  facts,
+  actions,
+}: {
+  title: string;
+  badge?: ReactNode;
+  facts: ReactNode;
+  actions: ReactNode;
+}) {
   return (
     <section className="panel">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -56,7 +66,19 @@ export function SidePanel({ title, count, children }: { title: string; count?: n
 }
 
 /** What a record page shows when its record can't be loaded. */
-export function RecordProblem({ error, what, back, backLabel, onRetry }: { error: unknown; what: string; back: string; backLabel: string; onRetry: () => void }) {
+export function RecordProblem({
+  error,
+  what,
+  back,
+  backLabel,
+  onRetry,
+}: {
+  error: unknown;
+  what: string;
+  back: string;
+  backLabel: string;
+  onRetry: () => void;
+}) {
   return (
     <>
       <BackLink to={back}>{backLabel}</BackLink>

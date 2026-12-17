@@ -35,7 +35,8 @@ export function useTimeline(kind: RecordKind, id: number) {
   const collection = COLLECTION[kind];
   return useInfiniteQuery({
     queryKey: [collection, id, 'timeline'],
-    queryFn: ({ pageParam, signal }) => api.get<Timeline>(`/${collection}/${id}/timeline`, { before: pageParam }, signal),
+    queryFn: ({ pageParam, signal }) =>
+      api.get<Timeline>(`/${collection}/${id}/timeline`, { before: pageParam }, signal),
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.next_cursor,
   });

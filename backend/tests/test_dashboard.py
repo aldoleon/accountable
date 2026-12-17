@@ -1,12 +1,11 @@
 """The dashboard's figures against a hand-built set of data, on several days."""
 
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import UTC, date, datetime, time, timedelta
 
 import pytest
-from sqlalchemy import insert
-
 from accountable.dashboard import first_of_month
 from accountable.tables import activities, contacts, deals
+from sqlalchemy import insert
 
 DAYS = [
     date(2026, 12, 11),  # an ordinary day
@@ -17,7 +16,7 @@ DAYS = [
 
 
 def local(day: date, hour: int = 12) -> datetime:
-    return datetime.combine(day, time(hour)).astimezone().astimezone(timezone.utc)
+    return datetime.combine(day, time(hour)).astimezone().astimezone(UTC)
 
 
 def build(engine, today: date) -> dict:
@@ -34,10 +33,19 @@ def build(engine, today: date) -> dict:
         ).inserted_primary_key[0]
 
         def deal(name, stage, value, probability, close, created, reached):
-            ids[name] = conn.execute(insert(deals).values(
-                name=name, stage=stage, value=value, probability=probability, close_date=close, position=0,
-                furthest_stage=reached, created_at=created, updated_at=created,
-            )).inserted_primary_key[0]
+            ids[name] = conn.execute(
+                insert(deals).values(
+                    name=name,
+                    stage=stage,
+                    value=value,
+                    probability=probability,
+                    close_date=close,
+                    position=0,
+                    furthest_stage=reached,
+                    created_at=created,
+                    updated_at=created,
+                )
+            ).inserted_primary_key[0]
 
         # Won: two this month, one last month, one 5 months back, one just outside the 12 months.
         deal("Won first of month", "won", 10_000, 100, this_month, recent, "won")
@@ -57,11 +65,20 @@ def build(engine, today: date) -> dict:
         deal("Open negotiation", "negotiation", 8_000, 80, today, recent, "negotiation")
 
         def activity(description, happened, follow_up=None, done=False, deal_id=None, type="call", **extra):
-            return conn.execute(insert(activities).values(
-                type=type, contact_id=None if deal_id else contact, deal_id=deal_id, description=description,
-                happened_at=happened, follow_up_date=follow_up, done=done, created_at=happened,
-                updated_at=happened, **extra,
-            )).inserted_primary_key[0]
+            return conn.execute(
+                insert(activities).values(
+                    type=type,
+                    contact_id=None if deal_id else contact,
+                    deal_id=deal_id,
+                    description=description,
+                    happened_at=happened,
+                    follow_up_date=follow_up,
+                    done=done,
+                    created_at=happened,
+                    updated_at=happened,
+                    **extra,
+                )
+            ).inserted_primary_key[0]
 
         earlier = local(today - timedelta(days=10))
         activity("Due yesterday", earlier, today - timedelta(days=1))
@@ -72,8 +89,14 @@ def build(engine, today: date) -> dict:
         activity("Done, coming up", earlier, today + timedelta(days=3), done=True)
         for n in range(11):
             activity(f"Older note {n}", local(today - timedelta(days=30 + n)), type="note")
-        activity("Moved from Proposal to Won", local(today, 1), deal_id=ids["Won today"], type="stage_change",
-                 from_stage="proposal", to_stage="won")
+        activity(
+            "Moved from Proposal to Won",
+            local(today, 1),
+            deal_id=ids["Won today"],
+            type="stage_change",
+            from_stage="proposal",
+            to_stage="won",
+        )
     return ids
 
 
@@ -139,7 +162,9 @@ def test_follow_up_edges(figures):
     assert overdue == ["Due yesterday"]
     assert upcoming == [("Due today", "today"), ("Due in 7 days", "week")]
     assert d["follow_ups"]["overdue"][0]["record"] == {
-        "kind": "contact", "id": d["follow_ups"]["overdue"][0]["record"]["id"], "name": "Maria Chen"
+        "kind": "contact",
+        "id": d["follow_ups"]["overdue"][0]["record"]["id"],
+        "name": "Maria Chen",
     }
 
 

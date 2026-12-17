@@ -3,13 +3,11 @@ from collections import Counter
 from datetime import date, timedelta
 
 import pytest
-from sqlalchemy import func, select
-
 from accountable import seed
 from accountable.deals import furthest
 from accountable.tables import OPEN_STAGES, STAGES, activities, contacts, deals, organizations
-
 from conftest import TODAY
+from sqlalchemy import func, select
 
 
 def rows(engine, table):
@@ -141,7 +139,9 @@ def test_dates_move_along_on_another_day():
     assert [d["name"] for d in first.deals] != [] and first.deals != later.deals
     late_now = sorted(d["close_date"] for d in first.deals if d["stage"] in OPEN_STAGES and d["close_date"] < TODAY)
     late_later = sorted(
-        d["close_date"] for d in later.deals if d["stage"] in OPEN_STAGES and d["close_date"] < TODAY + timedelta(days=40)
+        d["close_date"]
+        for d in later.deals
+        if d["stage"] in OPEN_STAGES and d["close_date"] < TODAY + timedelta(days=40)
     )
     assert [day + timedelta(days=40) for day in late_now] == late_later
 

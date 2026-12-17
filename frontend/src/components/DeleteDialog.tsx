@@ -20,7 +20,12 @@ export type DeleteImpact = {
   stage_changes?: number;
 };
 
-const COLLECTION = { organization: 'organizations', contact: 'contacts', deal: 'deals', activity: 'activities' } as const;
+const COLLECTION = {
+  organization: 'organizations',
+  contact: 'contacts',
+  deal: 'deals',
+  activity: 'activities',
+} as const;
 const NOUN = { organization: 'Organization', contact: 'Contact', deal: 'Deal', activity: 'Activity' } as const;
 
 /** The dialog's question and what happens to the linked records (spec 1.3). */
@@ -28,34 +33,41 @@ export function deleteWording(target: DeleteTarget, impact?: DeleteImpact): { ti
   if (target.kind === 'activity') return { title: `Delete this ${target.type}?` };
   const title = `Delete ${target.name}?`;
   if (!impact) return { title };
+  if (target.kind === 'organization') return { title, description: organizationImpact(impact) };
+  if (target.kind === 'contact') return { title, description: contactImpact(target.name, impact) };
+  return { title, description: dealImpact(impact) };
+}
 
-  if (target.kind === 'organization') {
-    const contacts = impact.contacts ?? 0;
-    const deals = impact.deals ?? 0;
-    if (!contacts && !deals) return { title, description: 'It has no contacts or deals.' };
-    const parts = [contacts ? plural(contacts, 'contact') : '', deals ? plural(deals, 'deal') : ''].filter(Boolean);
-    const verb = contacts + deals === 1 ? 'stays' : 'stay';
-    return { title, description: `Its ${parts.join(' and ')} ${verb} in Accountable with no organization.` };
-  }
+function organizationImpact(impact: DeleteImpact) {
+  const contacts = impact.contacts ?? 0;
+  const deals = impact.deals ?? 0;
+  if (!contacts && !deals) return 'It has no contacts or deals.';
+  const parts = [contacts ? plural(contacts, 'contact') : '', deals ? plural(deals, 'deal') : ''].filter(Boolean);
+  const verb = contacts + deals === 1 ? 'stays' : 'stay';
+  return `Its ${parts.join(' and ')} ${verb} in Accountable with no organization.`;
+}
 
-  if (target.kind === 'contact') {
-    const deals = impact.deals ?? 0;
-    const activities = impact.activities ?? 0;
-    const sentences = [];
-    if (deals === 1) sentences.push(`The 1 deal where ${target.name} is the main contact stays, with no main contact.`);
-    else if (deals) sentences.push(`The ${plural(deals, 'deal')} where ${target.name} is the main contact stay, with no main contact.`);
-    if (activities === 1) sentences.push(`The 1 activity logged on ${target.name} is deleted.`);
-    else if (activities) sentences.push(`The ${plural(activities, 'activity', 'activities')} logged on ${target.name} are deleted.`);
-    return { title, description: sentences.join(' ') || 'No deals or activities are linked to them.' };
-  }
+function contactImpact(name: string, impact: DeleteImpact) {
+  const deals = impact.deals ?? 0;
+  const activities = impact.activities ?? 0;
+  const sentences = [];
+  if (deals === 1) sentences.push(`The 1 deal where ${name} is the main contact stays, with no main contact.`);
+  else if (deals)
+    sentences.push(`The ${plural(deals, 'deal')} where ${name} is the main contact stay, with no main contact.`);
+  if (activities === 1) sentences.push(`The 1 activity logged on ${name} is deleted.`);
+  else if (activities)
+    sentences.push(`The ${plural(activities, 'activity', 'activities')} logged on ${name} are deleted.`);
+  return sentences.join(' ') || 'No deals or activities are linked to them.';
+}
 
+function dealImpact(impact: DeleteImpact) {
   const activities = impact.activities ?? 0;
   const stageChanges = impact.stage_changes ?? 0;
-  if (!activities) return { title, description: 'No activities are logged on this deal.' };
+  if (!activities) return 'No activities are logged on this deal.';
   const including = stageChanges ? `, including its ${stageChanges === 1 ? 'stage change' : 'stage changes'}` : '';
   return activities === 1
-    ? { title, description: `The 1 activity logged on this deal is deleted${including}.` }
-    : { title, description: `The ${plural(activities, 'activity', 'activities')} logged on this deal are deleted${including}.` };
+    ? `The 1 activity logged on this deal is deleted${including}.`
+    : `The ${plural(activities, 'activity', 'activities')} logged on this deal are deleted${including}.`;
 }
 
 /**
@@ -100,13 +112,13 @@ export function DeleteDialog({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent
         title={title}
-        description={loading ? (impact.isError ? messageFor(impact.error) : 'Checking the linked records...') : description}
+        description={
+          loading ? (impact.isError ? messageFor(impact.error) : 'Checking the linked records...') : description
+        }
         onCloseAutoFocus={returnFocus}
       >
         <AlertDialogCancel asChild>
-          <Button variant="secondary" autoFocus>
-            Cancel
-          </Button>
+          <Button variant="secondary">Cancel</Button>
         </AlertDialogCancel>
         <Button variant="danger" disabled={loading || remove.isPending} onClick={() => remove.mutate()}>
           Delete {target.kind === 'activity' ? target.type : target.kind}

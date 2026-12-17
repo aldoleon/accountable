@@ -1,7 +1,6 @@
 from datetime import datetime, timedelta, timezone
 
 import pytest
-
 from accountable import config
 
 
@@ -89,7 +88,11 @@ def test_edit_and_delete(api, client):
         f"/api/activities/{entry['id']}",
         {"type": "email", "description": "Sent the quote", "happened_at": at(2), "follow_up_date": "2026-12-20"},
     )
-    assert (edited["type"], edited["description"], edited["follow_up_date"]) == ("email", "Sent the quote", "2026-12-20")
+    assert (edited["type"], edited["description"], edited["follow_up_date"]) == (
+        "email",
+        "Sent the quote",
+        "2026-12-20",
+    )
     assert client.patch(f"/api/activities/{entry['id']}", json={"description": ""}).status_code == 422
 
     assert client.delete(f"/api/activities/{entry['id']}").status_code == 204

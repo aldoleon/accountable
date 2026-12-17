@@ -23,9 +23,13 @@ export function AlertDialogContent({ title, description, className, children, ..
         {...(description ? {} : { 'aria-describedby': undefined })}
         {...props}
       >
-        <AlertDialogPrimitive.Title className="text-lg font-semibold tracking-[-0.01em]">{title}</AlertDialogPrimitive.Title>
+        <AlertDialogPrimitive.Title className="text-lg font-semibold tracking-[-0.01em]">
+          {title}
+        </AlertDialogPrimitive.Title>
         {description ? (
-          <AlertDialogPrimitive.Description className="mt-2 text-sm text-ink">{description}</AlertDialogPrimitive.Description>
+          <AlertDialogPrimitive.Description className="mt-2 text-sm text-ink">
+            {description}
+          </AlertDialogPrimitive.Description>
         ) : null}
         <div className="mt-6 flex justify-end gap-2">{children}</div>
       </AlertDialogPrimitive.Content>

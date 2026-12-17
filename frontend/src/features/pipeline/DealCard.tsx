@@ -37,11 +37,12 @@ type Props = {
  * list can draw only the cards on screen.
  */
 export function DealCard({ card, provided, snapshot, virtualStyle, onOpen, onMove }: Props) {
+  const { innerRef, draggableProps, dragHandleProps } = provided;
   const open = isOpen(card.stage);
   const height = cardHeight(card);
   const dragging = snapshot.isDragging;
   const lifted = dragging && !snapshot.isDropAnimating;
-  const dragStyle = provided.draggableProps.style;
+  const dragStyle = draggableProps.style;
   const style: CSSProperties = dragging
     ? { ...dragStyle, marginBottom: CARD_GAP }
     : {
@@ -59,9 +60,12 @@ export function DealCard({ card, provided, snapshot, virtualStyle, onOpen, onMov
   };
 
   return (
-    <div ref={provided.innerRef} {...provided.draggableProps} style={style} className="group">
+    <div ref={innerRef} {...draggableProps} style={style} className="group">
+      {/* A button that opens the deal, and the handle for dragging it. */}
       <div
-        {...provided.dragHandleProps}
+        role="button"
+        tabIndex={0}
+        {...dragHandleProps}
         aria-label={cardLabel(card)}
         onClick={() => onOpen(card)}
         onKeyDown={onKeyDown}
@@ -81,14 +85,20 @@ export function DealCard({ card, provided, snapshot, virtualStyle, onOpen, onMov
           <span className="num text-sm leading-[normal] font-semibold">{money(card.value)}</span>
           <span
             title={longDate(card.close_date)}
-            className={cn('num text-right text-[13px] leading-[normal]', card.late ? 'font-medium text-raspberry-text' : 'text-muted')}
+            className={cn(
+              'num text-right text-[13px] leading-[normal]',
+              card.late ? 'font-medium text-raspberry-text' : 'text-muted',
+            )}
           >
             {shortDate(card.close_date)}
           </span>
           {open ? (
             <div className="num col-span-full flex items-center gap-2 text-[12px] leading-[normal] text-muted">
               <span className="h-1 flex-1 rounded-[2px] bg-page">
-                <span className="block h-full rounded-[2px]" style={{ width: `${card.probability}%`, background: STAGE_INFO[card.stage].color }} />
+                <span
+                  className="block h-full rounded-[2px]"
+                  style={{ width: `${card.probability}%`, background: STAGE_INFO[card.stage].color }}
+                />
               </span>
               {card.probability}%
             </div>

@@ -130,12 +130,25 @@ SEARCH = [organizations.c.name, organizations.c.website, organizations.c.industr
 
 
 def list_organizations(
-    conn: Connection, *, q: str | None = None, sort: str = "name", direction: str = "asc", page: int = 1,
+    conn: Connection,
+    *,
+    q: str | None = None,
+    sort: str = "name",
+    direction: str = "asc",
+    page: int = 1,
     page_size: int = listing.PAGE_SIZE,
 ) -> dict:
     return listing.page(
-        conn, _ROW, q=q, search=SEARCH, sorts=SORTS, sort=sort, direction=direction,
-        page_number=page, page_size=page_size, tiebreak=organizations.c.id,
+        conn,
+        _ROW,
+        q=q,
+        search=SEARCH,
+        sorts=SORTS,
+        sort=sort,
+        direction=direction,
+        page_number=page,
+        page_size=page_size,
+        tiebreak=organizations.c.id,
     )
 
 
@@ -168,8 +181,8 @@ def _with_late(deal: dict, today: date) -> dict:
 
 def create_organization(conn: Connection, body: OrganizationIn) -> int:
     now = config.now()
-    result = conn.execute(insert(organizations).values(**body.model_dump(), created_at=now, updated_at=now))
-    return result.inserted_primary_key[0]
+    new_organization = insert(organizations).values(**body.model_dump(), created_at=now, updated_at=now)
+    return conn.execute(new_organization.returning(organizations.c.id)).scalar_one()
 
 
 def update_organization(conn: Connection, organization_id: int, body: OrganizationPatch) -> None:

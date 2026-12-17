@@ -1,4 +1,12 @@
-import { expect, resetData, restartBackend, SEED_TIMEOUT, startFromSampleData, tableRows, test } from './support/fixtures';
+import {
+  expect,
+  resetData,
+  restartBackend,
+  SEED_TIMEOUT,
+  startFromSampleData,
+  tableRows,
+  test,
+} from './support/fixtures';
 
 startFromSampleData();
 

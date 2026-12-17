@@ -4,7 +4,15 @@ import type { ReactNode } from 'react';
 export const TooltipProvider = TooltipPrimitive.Provider;
 
 /** A short dark label shown on hover and focus. */
-export function Tooltip({ label, children, side = 'top' }: { label: ReactNode; children: ReactNode; side?: 'top' | 'bottom' | 'left' | 'right' }) {
+export function Tooltip({
+  label,
+  children,
+  side = 'top',
+}: {
+  label: ReactNode;
+  children: ReactNode;
+  side?: 'top' | 'bottom' | 'left' | 'right';
+}) {
   return (
     <TooltipPrimitive.Root>
       <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>

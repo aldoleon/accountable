@@ -21,7 +21,7 @@ EMAIL_MESSAGE = "Enter an email address like name@company.com"
 
 def _looks_like_email(email: str | None) -> str | None:
     if email is not None and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s.]+", email):
-        raise ValueError(EMAIL_MESSAGE)
+        raise fields.invalid(EMAIL_MESSAGE)
     return email
 
 
@@ -115,15 +115,29 @@ SEARCH = [contacts.c.name, contacts.c.email, contacts.c.phone, contacts.c.job_ti
 
 
 def list_contacts(
-    conn: Connection, *, q: str | None = None, status: str | None = None, sort: str = "name",
-    direction: str = "asc", page: int = 1, page_size: int = listing.PAGE_SIZE,
+    conn: Connection,
+    *,
+    q: str | None = None,
+    status: str | None = None,
+    sort: str = "name",
+    direction: str = "asc",
+    page: int = 1,
+    page_size: int = listing.PAGE_SIZE,
 ) -> dict:
     if status is not None and status not in STATUSES:
         raise fields.FieldErrors({"status": "Filter by lead, qualified or customer"})
     query = _ROW.where(contacts.c.status == status) if status else _ROW
     result = listing.page(
-        conn, query, q=q, search=SEARCH, sorts=SORTS, sort=sort, direction=direction,
-        page_number=page, page_size=page_size, tiebreak=contacts.c.id,
+        conn,
+        query,
+        q=q,
+        search=SEARCH,
+        sorts=SORTS,
+        sort=sort,
+        direction=direction,
+        page_number=page,
+        page_size=page_size,
+        tiebreak=contacts.c.id,
     )
     return {**result, "counts": status_counts(conn, q)}
 
@@ -172,8 +186,8 @@ def create_contact(conn: Connection, body: ContactIn) -> int:
     now = config.now()
     values = body.model_dump()
     values["status"] = values["status"] or "lead"
-    result = conn.execute(insert(contacts).values(**values, created_at=now, updated_at=now))
-    return result.inserted_primary_key[0]
+    new_contact = insert(contacts).values(**values, created_at=now, updated_at=now)
+    return conn.execute(new_contact.returning(contacts.c.id)).scalar_one()
 
 
 def update_contact(conn: Connection, contact_id: int, body: ContactPatch) -> None:
@@ -181,9 +195,7 @@ def update_contact(conn: Connection, contact_id: int, body: ContactPatch) -> Non
     if "status" in values and values["status"] is None:
         raise fields.FieldErrors({"status": "Pick Lead, Qualified or Customer"})
     _check_organization(conn, values.get("organization_id"))
-    result = conn.execute(
-        update(contacts).where(contacts.c.id == contact_id).values(**values, updated_at=config.now())
-    )
+    result = conn.execute(update(contacts).where(contacts.c.id == contact_id).values(**values, updated_at=config.now()))
     if result.rowcount == 0:
         raise fields.not_found("Contact")
 
@@ -193,9 +205,7 @@ def delete_impact(conn: Connection, contact_id: int) -> dict:
         raise fields.not_found("Contact")
     return {
         "deals": conn.execute(select(func.count()).where(deals.c.contact_id == contact_id)).scalar_one(),
-        "activities": conn.execute(
-            select(func.count()).where(activities.c.contact_id == contact_id)
-        ).scalar_one(),
+        "activities": conn.execute(select(func.count()).where(activities.c.contact_id == contact_id)).scalar_one(),
     }
 
 
@@ -217,9 +227,7 @@ def list_route(
     page_size: Annotated[int, Query(ge=1, le=100)] = listing.PAGE_SIZE,
 ):
     with engine.connect() as conn:
-        return list_contacts(
-            conn, q=q, status=status or None, sort=sort, direction=dir, page=page, page_size=page_size
-        )
+        return list_contacts(conn, q=q, status=status or None, sort=sort, direction=dir, page=page, page_size=page_size)
 
 
 @router.post("", response_model=ContactDetail, status_code=201)

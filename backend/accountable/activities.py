@@ -107,21 +107,21 @@ def _check_when(happened_at: datetime) -> None:
 def create_activity(conn: Connection, body: ActivityIn) -> int:
     if (body.contact_id is None) == (body.deal_id is None):
         raise fields.FieldErrors({"record": "Log it on one contact or one deal"})
-    if body.contact_id is not None and conn.execute(
-        select(contacts.c.id).where(contacts.c.id == body.contact_id)
-    ).first() is None:
+    if (
+        body.contact_id is not None
+        and conn.execute(select(contacts.c.id).where(contacts.c.id == body.contact_id)).first() is None
+    ):
         raise fields.FieldErrors({"contact_id": "Pick a contact that exists"})
-    if body.deal_id is not None and conn.execute(
-        select(deals.c.id).where(deals.c.id == body.deal_id)
-    ).first() is None:
+    if body.deal_id is not None and conn.execute(select(deals.c.id).where(deals.c.id == body.deal_id)).first() is None:
         raise fields.FieldErrors({"deal_id": "Pick a deal that exists"})
     if body.done and body.follow_up_date is None:
         raise fields.FieldErrors({"done": "Add a follow-up date first"})
     now = config.now()
     happened_at = body.happened_at or now
     _check_when(happened_at)
-    result = conn.execute(
-        insert(activities).values(
+    return conn.execute(
+        insert(activities)
+        .values(
             type=body.type,
             contact_id=body.contact_id,
             deal_id=body.deal_id,
@@ -132,8 +132,8 @@ def create_activity(conn: Connection, body: ActivityIn) -> int:
             created_at=now,
             updated_at=now,
         )
-    )
-    return result.inserted_primary_key[0]
+        .returning(activities.c.id)
+    ).scalar_one()
 
 
 def _logged(conn: Connection, activity_id: int) -> dict:
@@ -149,8 +149,12 @@ def _logged(conn: Connection, activity_id: int) -> dict:
 def update_activity(conn: Connection, activity_id: int, body: ActivityPatch) -> None:
     current = _logged(conn, activity_id)
     values = body.model_dump(exclude_unset=True)
-    for name, message in (("type", "Pick note, call or email"), ("description", "Enter a description"),
-                          ("happened_at", "Enter a date and time"), ("done", "Choose done or not done")):
+    for name, message in (
+        ("type", "Pick note, call or email"),
+        ("description", "Enter a description"),
+        ("happened_at", "Enter a date and time"),
+        ("done", "Choose done or not done"),
+    ):
         if name in values and values[name] is None:
             raise fields.FieldErrors({name: message})
     if "happened_at" in values:
@@ -169,6 +173,7 @@ def delete_activity(conn: Connection, activity_id: int) -> None:
 
 
 # Timelines.
+
 
 def deal_entries(deal_id: int) -> ColumnElement[bool]:
     return activities.c.deal_id == deal_id
@@ -205,7 +210,9 @@ def decode_cursor(cursor: str) -> tuple[datetime, int]:
         raise fields.FieldErrors({"before": "Use the cursor from the last page"}) from None
 
 
-def timeline(conn: Connection, where: ColumnElement[bool], before: str | None = None, limit: int = TIMELINE_PAGE) -> dict:
+def timeline(
+    conn: Connection, where: ColumnElement[bool], before: str | None = None, limit: int = TIMELINE_PAGE
+) -> dict:
     query = _ENTRY.where(where)
     if before:
         happened_at, activity_id = decode_cursor(before)
@@ -215,9 +222,11 @@ def timeline(conn: Connection, where: ColumnElement[bool], before: str | None = 
                 and_(activities.c.happened_at == happened_at, activities.c.id < activity_id),
             )
         )
-    rows = conn.execute(
-        query.order_by(activities.c.happened_at.desc(), activities.c.id.desc()).limit(limit + 1)
-    ).mappings().all()
+    rows = (
+        conn.execute(query.order_by(activities.c.happened_at.desc(), activities.c.id.desc()).limit(limit + 1))
+        .mappings()
+        .all()
+    )
     items = [_entry(row) for row in rows[:limit]]
     more = len(rows) > limit
     next_cursor = encode_cursor(items[-1]["happened_at"], items[-1]["id"]) if more and items else None

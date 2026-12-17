@@ -1,13 +1,23 @@
 import type { Locator, Page } from '@playwright/test';
 import { api, apiSend, expect, startFromSampleData, tableRows, test } from './support/fixtures';
 
-type Card = { id: number; name: string; stage: string; value: number; probability: number; late: boolean; days_late: number };
+type Card = {
+  id: number;
+  name: string;
+  stage: string;
+  value: number;
+  probability: number;
+  late: boolean;
+  days_late: number;
+};
 type Column = { stage: string; cards: Card[]; count: number; value: number; expected: number };
 type Board = { columns: Column[]; totals: { open_value: number; expected: number; open_deals: number; late: number } };
 type Dashboard = { revenue: { this_month: number } };
 
 const money = (n: number) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(Math.round(n));
+  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(
+    Math.round(n),
+  );
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 startFromSampleData();
@@ -22,7 +32,8 @@ const card = (page: Page, name: string) => page.getByRole('button', { name: new 
 /** The names of the cards drawn in a column, top to bottom. */
 const cardNames = (col: Locator) => col.getByRole('heading', { level: 3 });
 /** One of the figures beside the title. */
-const figure = (page: Page, label: string) => page.locator('dt', { hasText: label }).locator('xpath=following-sibling::dd[1]');
+const figure = (page: Page, label: string) =>
+  page.locator('dt', { hasText: label }).locator('xpath=following-sibling::dd[1]');
 
 /** Drags with the mouse, in small steps, as a person would. `y` is a share of the target's height. */
 async function drag(page: Page, from: Locator, to: Locator, y = 0.25) {
@@ -38,7 +49,9 @@ async function drag(page: Page, from: Locator, to: Locator, y = 0.25) {
 
 /** Waits until every move has reached the server. */
 async function settled(id: number, stage: string) {
-  await expect.poll(async () => (await getBoard()).columns.find((c) => c.cards.some((x) => x.id === id))?.stage).toBe(stage);
+  await expect
+    .poll(async () => (await getBoard()).columns.find((c) => c.cards.some((x) => x.id === id))?.stage)
+    .toBe(stage);
 }
 
 test('drag a card to another stage with the mouse', async ({ page }) => {
@@ -66,11 +79,13 @@ test('drag a card down its column, and the order holds after a reload', async ({
 
   await expect(cardNames(proposal).nth(0)).toHaveText(second.name);
   await expect(cardNames(proposal).nth(1)).toHaveText(first.name);
-  await expect.poll(async () => columnOf(await getBoard(), 'proposal').cards.slice(0, 3).map((c) => c.id)).toEqual([
-    second.id,
-    first.id,
-    third.id,
-  ]);
+  await expect
+    .poll(async () =>
+      columnOf(await getBoard(), 'proposal')
+        .cards.slice(0, 3)
+        .map((c) => c.id),
+    )
+    .toEqual([second.id, first.id, third.id]);
 
   await page.reload();
   await expect(cardNames(proposal).nth(0)).toHaveText(second.name);
@@ -159,7 +174,9 @@ test("a column's + starts a new deal at that stage", async ({ page }) => {
   await dialog.getByRole('button', { name: 'Save deal' }).click();
   await expect(page.getByText('Deal saved')).toBeVisible();
   await expect(cardNames(column(page, 'Proposal')).first()).toHaveText('Mezzanine floor survey');
-  await expect(column(page, 'Proposal').getByRole('button', { name: /^Mezzanine floor survey, / })).toContainText('$18,200');
+  await expect(column(page, 'Proposal').getByRole('button', { name: /^Mezzanine floor survey, / })).toContainText(
+    '$18,200',
+  );
 });
 
 test('late cards show how many days late they are', async ({ page }) => {
@@ -178,7 +195,10 @@ test('the Won and Lost columns link to the deals table with that stage', async (
   await page.mouse.wheel(0, 5000);
   await lost.getByRole('link', { name: 'All lost deals' }).click();
   await expect(page).toHaveURL(/\/deals\?stage=lost$/);
-  await expect(page.getByRole('group', { name: 'Stage' }).getByRole('button', { name: /^Lost/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('group', { name: 'Stage' }).getByRole('button', { name: /^Lost/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 
   await page.goto('/pipeline');
   const won = column(page, 'Won');
@@ -193,7 +213,9 @@ test("dragging a deal to Won makes its main contact a customer and adds to this 
   const board = await getBoard();
   const before = await api<Dashboard>('/api/dashboard');
   let deal: Detail | undefined;
-  for (const c of ['new', 'qualified', 'proposal', 'negotiation'].flatMap((s) => columnOf(board, s).cards.slice(0, 3))) {
+  for (const c of ['new', 'qualified', 'proposal', 'negotiation'].flatMap((s) =>
+    columnOf(board, s).cards.slice(0, 3),
+  )) {
     const detail = await api<Detail>(`/api/deals/${c.id}`);
     if (detail.contact_id && detail.contact_status !== 'customer') {
       deal = detail;

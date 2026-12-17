@@ -142,9 +142,7 @@ OrganizationId = Annotated[int | None, fields.record_id("Pick an organization fr
 ContactId = Annotated[int | None, fields.record_id("Pick a contact from the list")]
 Stage = Annotated[str | None, fields.choice(STAGES, "Pick a stage")]
 Value = Annotated[int | None, fields.whole_number(0, MAX_VALUE, "Enter a value from $0 to $1,000,000,000")]
-Probability = Annotated[
-    int | None, fields.whole_number(0, 100, "Enter a probability from 0 to 100", optional=True)
-]
+Probability = Annotated[int | None, fields.whole_number(0, 100, "Enter a probability from 0 to 100", optional=True)]
 CloseDate = Annotated[date | None, fields.a_date("Enter a close date", required=False)]
 
 
@@ -248,15 +246,29 @@ def _with_late(row, today: date) -> dict:
 
 
 def list_deals(
-    conn: Connection, *, q: str | None = None, stage: str | None = None, sort: str = "name",
-    direction: str = "asc", page: int = 1, page_size: int = listing.PAGE_SIZE,
+    conn: Connection,
+    *,
+    q: str | None = None,
+    stage: str | None = None,
+    sort: str = "name",
+    direction: str = "asc",
+    page: int = 1,
+    page_size: int = listing.PAGE_SIZE,
 ) -> dict:
     if stage is not None and stage not in STAGE_FILTERS:
         raise fields.FieldErrors({"stage": "Filter by open, won or lost"})
     query = _ROW.where(deals.c.stage.in_(STAGE_FILTERS[stage])) if stage else _ROW
     result = listing.page(
-        conn, query, q=q, search=SEARCH, sorts=SORTS, sort=sort, direction=direction,
-        page_number=page, page_size=page_size, tiebreak=deals.c.id,
+        conn,
+        query,
+        q=q,
+        search=SEARCH,
+        sorts=SORTS,
+        sort=sort,
+        direction=direction,
+        page_number=page,
+        page_size=page_size,
+        tiebreak=deals.c.id,
     )
     today = config.today()
     result["items"] = [_with_late(row, today) for row in result["items"]]
@@ -288,14 +300,16 @@ def get_deal(conn: Connection, deal_id: int) -> dict:
 def _check_links(conn: Connection, values: dict) -> None:
     errors = {}
     organization_id = values.get("organization_id")
-    if organization_id is not None and conn.execute(
-        select(organizations.c.id).where(organizations.c.id == organization_id)
-    ).first() is None:
+    if (
+        organization_id is not None
+        and conn.execute(select(organizations.c.id).where(organizations.c.id == organization_id)).first() is None
+    ):
         errors["organization_id"] = "Pick an organization from the list"
     contact_id = values.get("contact_id")
-    if contact_id is not None and conn.execute(
-        select(contacts.c.id).where(contacts.c.id == contact_id)
-    ).first() is None:
+    if (
+        contact_id is not None
+        and conn.execute(select(contacts.c.id).where(contacts.c.id == contact_id)).first() is None
+    ):
         errors["contact_id"] = "Pick a contact from the list"
     if errors:
         raise fields.FieldErrors(errors)
@@ -312,8 +326,9 @@ def create_deal(conn: Connection, body: DealIn) -> int:
         close_date = body.close_date
     else:
         close_date = today if stage in CLOSED_STAGES else today + timedelta(days=DAYS_TO_CLOSE)
-    result = conn.execute(
-        insert(deals).values(
+    deal_id = conn.execute(
+        insert(deals)
+        .values(
             name=body.name,
             organization_id=body.organization_id,
             contact_id=body.contact_id,
@@ -326,19 +341,24 @@ def create_deal(conn: Connection, body: DealIn) -> int:
             created_at=now,
             updated_at=now,
         )
-    )
+        .returning(deals.c.id)
+    ).scalar_one()
     if stage == "won":
         make_customer(conn, body.contact_id)
-    return result.inserted_primary_key[0]
+    return deal_id
 
 
 def update_deal(conn: Connection, deal_id: int, body: DealPatch) -> None:
     """Saves the fields sent. A new stage goes through `apply_stage_change`, which keeps a
     probability or close date sent with it and fills in the ones left out."""
     values = body.model_dump(exclude_unset=True)
-    for required, message in (("name", "Enter a name"), ("value", "Enter a value from $0 to $1,000,000,000"),
-                              ("stage", "Pick a stage"), ("probability", "Enter a probability from 0 to 100"),
-                              ("close_date", "Enter a close date")):
+    for required, message in (
+        ("name", "Enter a name"),
+        ("value", "Enter a value from $0 to $1,000,000,000"),
+        ("stage", "Pick a stage"),
+        ("probability", "Enter a probability from 0 to 100"),
+        ("close_date", "Enter a close date"),
+    ):
         if required in values and values[required] is None:
             raise fields.FieldErrors({required: message})
     current = conn.execute(select(deals.c.stage).where(deals.c.id == deal_id)).scalar()
@@ -363,9 +383,7 @@ def delete_impact(conn: Connection, deal_id: int) -> dict:
         raise fields.not_found("Deal")
     on_deal = activities.c.deal_id == deal_id
     total = conn.execute(select(func.count()).where(on_deal)).scalar_one()
-    stage_changes = conn.execute(
-        select(func.count()).where(on_deal, activities.c.type == "stage_change")
-    ).scalar_one()
+    stage_changes = conn.execute(select(func.count()).where(on_deal, activities.c.type == "stage_change")).scalar_one()
     return {"activities": total, "stage_changes": stage_changes}
 
 

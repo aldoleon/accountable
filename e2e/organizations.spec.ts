@@ -32,7 +32,10 @@ test('add, find, sort, edit and delete an organization', async ({ page }) => {
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toContainText('Zephyr Test Works');
   await expect(rows.first()).toContainText('zephyrtest.com');
-  await expect(rows.first().getByRole('link', { name: 'zephyrtest.com' })).toHaveAttribute('href', 'https://zephyrtest.com');
+  await expect(rows.first().getByRole('link', { name: 'zephyrtest.com' })).toHaveAttribute(
+    'href',
+    'https://zephyrtest.com',
+  );
 
   // Nothing matches
   await search.fill('no such organization');
@@ -100,9 +103,20 @@ test('the delete dialog says what happens to the contacts and deals', async ({ p
 });
 
 test('record pages link to each other', async ({ page }) => {
-  const org = await apiSend<{ id: number }>('POST', '/api/organizations', { name: 'Linkwell Industries', industry: 'Retail' });
-  const contact = await apiSend<{ id: number }>('POST', '/api/contacts', { name: 'Rosa Linkwell', organization_id: org.id });
-  await apiSend('POST', '/api/deals', { name: 'Linkwell shelving', value: 12000, organization_id: org.id, contact_id: contact.id });
+  const org = await apiSend<{ id: number }>('POST', '/api/organizations', {
+    name: 'Linkwell Industries',
+    industry: 'Retail',
+  });
+  const contact = await apiSend<{ id: number }>('POST', '/api/contacts', {
+    name: 'Rosa Linkwell',
+    organization_id: org.id,
+  });
+  await apiSend('POST', '/api/deals', {
+    name: 'Linkwell shelving',
+    value: 12000,
+    organization_id: org.id,
+    contact_id: contact.id,
+  });
 
   await page.goto('/organizations?q=Linkwell');
   await tableRows(page, 'Organizations').first().click();

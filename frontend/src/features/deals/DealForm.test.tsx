@@ -140,7 +140,7 @@ describe('DealForm', () => {
     expect(screen.getByRole('combobox', { name: 'Organization' })).toHaveTextContent('Bluegate Freight');
   });
 
-  it('puts the server\'s field errors under their fields', async () => {
+  it("puts the server's field errors under their fields", async () => {
     const api = fakeApi({
       'POST /api/deals': () =>
         new Response(JSON.stringify({ errors: { contact_id: 'Pick a contact from the list' } }), {

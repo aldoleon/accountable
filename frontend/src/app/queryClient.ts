@@ -21,7 +21,8 @@ export function makeQueryClient() {
     defaultOptions: {
       queries: {
         // Don't retry a record that isn't there or a request the server refused.
-        retry: (failures, error) => !(error instanceof ApiError && error.status >= 400 && error.status < 500) && failures < 2,
+        retry: (failures, error) =>
+          !(error instanceof ApiError && error.status >= 400 && error.status < 500) && failures < 2,
         refetchOnWindowFocus: true,
       },
     },

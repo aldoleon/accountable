@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowRight, Mail, MoreHorizontal, Pencil, Phone, StickyNote, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -9,7 +9,12 @@ import { DeleteDialog } from '@/components/DeleteDialog';
 import { Field, fieldAria, FormButtons, FormDialog, showSaveError } from '@/components/FormDialog';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { messageFor } from '@/lib/api';
@@ -19,7 +24,12 @@ import { cn } from '@/lib/utils';
 import { useUpdateActivity, type Entry, type RecordKind } from './api';
 import { hasHappened, TypeButtons } from './fields';
 
-const ICONS: Record<ActivityType, typeof StickyNote> = { note: StickyNote, call: Phone, email: Mail, stage_change: ArrowRight };
+const ICONS: Record<ActivityType, typeof StickyNote> = {
+  note: StickyNote,
+  call: Phone,
+  email: Mail,
+  stage_change: ArrowRight,
+};
 
 export function ActivityIcon({ type }: { type: ActivityType }) {
   const Icon = ICONS[type];
@@ -47,7 +57,10 @@ export function entryText(entry: Pick<Entry, 'type' | 'description' | 'from_stag
 /** A link to the contact or deal an entry is logged on. */
 export function RecordLink({ record }: { record: Entry['record'] }) {
   return (
-    <Link to={`/${record.kind === 'contact' ? 'contacts' : 'deals'}/${record.id}`} className="text-link hover:underline">
+    <Link
+      to={`/${record.kind === 'contact' ? 'contacts' : 'deals'}/${record.id}`}
+      className="text-link hover:underline"
+    >
       {record.name}
     </Link>
   );
@@ -103,7 +116,10 @@ function FollowUpLine({ entry }: { entry: Entry }) {
           id={id}
           checked={done}
           onCheckedChange={(checked) =>
-            update.mutate({ id: entry.id, done: checked === true }, { onError: (error) => toast.error(messageFor(error)) })
+            update.mutate(
+              { id: entry.id, done: checked === true },
+              { onError: (error) => toast.error(messageFor(error)) },
+            )
           }
         />
         <label htmlFor={id} className="cursor-pointer text-ink">
@@ -145,7 +161,11 @@ function EntryMenu({ entry }: { entry: Entry & { type: LoggedType } }) {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <FormDialog open={dialog === 'edit'} onOpenChange={(open) => setDialog(open ? 'edit' : null)} title={`Edit ${kind}`}>
+      <FormDialog
+        open={dialog === 'edit'}
+        onOpenChange={(open) => setDialog(open ? 'edit' : null)}
+        title={`Edit ${kind}`}
+      >
         <EditActivityFields entry={entry} onSaved={() => setDialog(null)} />
       </FormDialog>
       <DeleteDialog
@@ -181,6 +201,7 @@ function EditActivityFields({ entry, onSaved }: { entry: Entry & { type: LoggedT
     },
   });
   const errors = form.formState.errors;
+  const type = useWatch({ control: form.control, name: 'type' });
   const startingWhen = dateTimeInput(entry.happened_at);
 
   const submit = form.handleSubmit((values) =>
@@ -209,9 +230,17 @@ function EditActivityFields({ entry, onSaved }: { entry: Entry & { type: LoggedT
   return (
     <form noValidate onSubmit={submit}>
       <div className="grid gap-4">
-        <Controller control={form.control} name="type" render={({ field }) => <TypeButtons value={field.value} onChange={field.onChange} />} />
+        <Controller
+          control={form.control}
+          name="type"
+          render={({ field }) => <TypeButtons value={field.value} onChange={field.onChange} />}
+        />
         <Field id="edit-activity-description" label="Description" required error={errors.description?.message}>
-          <Textarea rows={4} {...fieldAria('edit-activity-description', errors.description?.message)} {...form.register('description')} />
+          <Textarea
+            rows={4}
+            {...fieldAria('edit-activity-description', errors.description?.message)}
+            {...form.register('description')}
+          />
         </Field>
         <div className="grid grid-cols-2 gap-4">
           <Field id="edit-activity-when" label="When" required error={errors.when?.message}>
@@ -233,7 +262,7 @@ function EditActivityFields({ entry, onSaved }: { entry: Entry & { type: LoggedT
           </Field>
         </div>
       </div>
-      <FormButtons saveLabel={`Save ${TYPE_NAMES[form.watch('type')].toLowerCase()}`} saving={update.isPending} />
+      <FormButtons saveLabel={`Save ${TYPE_NAMES[type].toLowerCase()}`} saving={update.isPending} />
     </form>
   );
 }

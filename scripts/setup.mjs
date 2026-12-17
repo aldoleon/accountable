@@ -23,12 +23,16 @@ function run(command, args) {
 
 const nodeMajor = Number(process.versions.node.split('.')[0]);
 if (nodeMajor < 24) {
-  fail(`Accountable needs Node.js 24 or later, and this computer has ${process.version}.\nInstall it from https://nodejs.org, then try again.`);
+  fail(
+    `Accountable needs Node.js 24 or later, and this computer has ${process.version}.\nInstall it from https://nodejs.org, then try again.`,
+  );
 }
 
 const uv = spawnSync(...spawnArgs('uv', ['--version']), { cwd: root, stdio: 'ignore', shell });
 if (uv.status !== 0) {
-  fail('Accountable needs uv, the Python package manager, and it is not installed.\nInstall it from https://docs.astral.sh/uv/getting-started/installation/, open a new terminal, then try again.');
+  fail(
+    'Accountable needs uv, the Python package manager, and it is not installed.\nInstall it from https://docs.astral.sh/uv/getting-started/installation/, open a new terminal, then try again.',
+  );
 }
 
 if (!existsSync(`${root}/node_modules`)) {

@@ -83,12 +83,17 @@ export function OrganizationPage() {
               ) : (
                 <ul className="-mx-2">
                   {org.contacts.map((contact) => (
-                    <li key={contact.id} className="flex items-center justify-between gap-3 rounded-[10px] px-2 py-2.5 even:bg-soft">
+                    <li
+                      key={contact.id}
+                      className="flex items-center justify-between gap-3 rounded-[10px] px-2 py-2.5 even:bg-soft"
+                    >
                       <div className="min-w-0">
                         <Link to={`/contacts/${contact.id}`} className="font-semibold text-link hover:underline">
                           {contact.name}
                         </Link>
-                        {contact.job_title ? <p className="truncate text-[13px] text-muted">{contact.job_title}</p> : null}
+                        {contact.job_title ? (
+                          <p className="truncate text-[13px] text-muted">{contact.job_title}</p>
+                        ) : null}
                       </div>
                       <StatusChip status={contact.status} />
                     </li>

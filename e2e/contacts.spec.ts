@@ -140,7 +140,10 @@ test('a contact page links to its organization and deals', async ({ page }) => {
   await apiSend('POST', '/api/deals', { name: 'Mill sensors', value: 9000, contact_id: contact.id });
 
   await page.goto(`/contacts/${contact.id}`);
-  await expect(page.getByRole('link', { name: 'iris@tidewatermills.com' })).toHaveAttribute('href', 'mailto:iris@tidewatermills.com');
+  await expect(page.getByRole('link', { name: 'iris@tidewatermills.com' })).toHaveAttribute(
+    'href',
+    'mailto:iris@tidewatermills.com',
+  );
   await page.getByRole('link', { name: 'Mill sensors' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Mill sensors' })).toBeVisible();
   await page.getByRole('link', { name: 'Iris Tidewater' }).click();

@@ -38,7 +38,9 @@ export function ActivityComposer({ record }: { record: { kind: 'contact' | 'deal
     else if (whenEdited && !hasHappened(when)) found.when = 'Pick a time that has already happened';
     setErrors(found);
     if (Object.keys(found).length) {
-      document.getElementById(found.description ? COMPOSER_ID : found.when ? 'activity-when' : 'activity-follow-up')?.focus();
+      document
+        .getElementById(found.description ? COMPOSER_ID : found.when ? 'activity-when' : 'activity-follow-up')
+        ?.focus();
       return;
     }
     log.mutate(
@@ -75,16 +77,23 @@ export function ActivityComposer({ record }: { record: { kind: 'contact' | 'deal
   }
 
   return (
-    <form noValidate onSubmit={save} onKeyDown={onKeyDown} className="rounded-card bg-soft p-4" aria-label="Log activity">
+    <form noValidate onSubmit={save} className="rounded-card bg-soft p-4" aria-label="Log activity">
       <TypeButtons value={type} onChange={setType} />
       <div className="mt-3">
         <Textarea
           id={COMPOSER_ID}
           rows={3}
           aria-label="Description"
-          placeholder={type === 'note' ? 'Write a note' : type === 'call' ? 'What was said on the call' : 'What the email was about'}
+          placeholder={
+            type === 'note'
+              ? 'Write a note'
+              : type === 'call'
+                ? 'What was said on the call'
+                : 'What the email was about'
+          }
           value={description}
           onChange={(e) => setDescription(e.target.value)}
+          onKeyDown={onKeyDown}
           onFocus={() => !whenEdited && setWhen(dateTimeInput(new Date()))}
           aria-invalid={errors.description ? true : undefined}
           aria-describedby={errors.description ? 'activity-description-error' : undefined}
@@ -110,6 +119,7 @@ export function ActivityComposer({ record }: { record: { kind: 'contact' | 'deal
               setWhen(e.target.value);
               setWhenEdited(true);
             }}
+            onKeyDown={onKeyDown}
             aria-invalid={errors.when ? true : undefined}
             aria-describedby={errors.when ? 'activity-when-error' : undefined}
             className="num w-56 bg-panel"
@@ -124,6 +134,7 @@ export function ActivityComposer({ record }: { record: { kind: 'contact' | 'deal
             type="date"
             value={followUp}
             onChange={(e) => setFollowUp(e.target.value)}
+            onKeyDown={onKeyDown}
             aria-invalid={errors.follow_up_date ? true : undefined}
             aria-describedby={errors.follow_up_date ? 'activity-follow-up-error' : undefined}
             className="num w-44 bg-panel"

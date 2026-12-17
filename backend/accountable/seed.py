@@ -15,7 +15,7 @@ import calendar
 import random
 import sys
 from dataclasses import dataclass, field
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import UTC, date, datetime, time, timedelta
 
 from faker import Faker
 from sqlalchemy import Engine, delete, insert
@@ -47,7 +47,7 @@ class SampleData:
 
 def at(day: date, hour: int, minute: int = 0) -> datetime:
     """A local time of day, in UTC, as the database keeps it."""
-    return datetime.combine(day, time(hour, minute)).astimezone().astimezone(timezone.utc)
+    return datetime.combine(day, time(hour, minute)).astimezone().astimezone(UTC)
 
 
 class Builder:
@@ -98,10 +98,17 @@ class Builder:
     def build_organizations(self) -> None:
         for i, (name, website, industry, notes) in enumerate(seed_catalog.ORGANIZATIONS, start=1):
             created = self.work_time(self.today - timedelta(days=self.rng.randint(380, 520)))
-            self.data.organizations.append({
-                "id": i, "name": name, "website": f"https://{website}", "industry": industry,
-                "notes": notes or None, "created_at": created, "updated_at": created,
-            })
+            self.data.organizations.append(
+                {
+                    "id": i,
+                    "name": name,
+                    "website": f"https://{website}",
+                    "industry": industry,
+                    "notes": notes or None,
+                    "created_at": created,
+                    "updated_at": created,
+                }
+            )
 
     def person(self, organization: dict | None, used: set[str]) -> dict:
         while True:
@@ -109,8 +116,10 @@ class Builder:
             if f"{first} {last}" not in used:
                 used.add(f"{first} {last}")
                 break
-        domain = organization["website"].removeprefix("https://") if organization else (
-            seed_catalog.CONTACTS_WITHOUT_ORGANIZATION_DOMAIN
+        domain = (
+            organization["website"].removeprefix("https://")
+            if organization
+            else (seed_catalog.CONTACTS_WITHOUT_ORGANIZATION_DOMAIN)
         )
         created = self.work_time(self.today - timedelta(days=self.rng.randint(200, 370)))
         return {
@@ -165,8 +174,17 @@ class Builder:
             path.pop(self.rng.randint(1, len(path) - 2))
         return path
 
-    def add_deal(self, name: str, organization: dict | None, contact: dict | None, path: list[str],
-                 value: int, close_date: date, created: date, last_change: date) -> dict:
+    def add_deal(
+        self,
+        name: str,
+        organization: dict | None,
+        contact: dict | None,
+        path: list[str],
+        value: int,
+        close_date: date,
+        created: date,
+        last_change: date,
+    ) -> dict:
         stage = path[-1]
         created_at = self.work_time(created)
         # Each stage change after the one before, the last one on `last_change`.
@@ -202,8 +220,12 @@ class Builder:
         self.data.deals.append(deal)
         for from_stage, to_stage, moment in changes:
             self.add_activity(
-                type="stage_change", deal=deal, description=stage_change_text(from_stage, to_stage),
-                happened_at=moment, from_stage=from_stage, to_stage=to_stage,
+                type="stage_change",
+                deal=deal,
+                description=stage_change_text(from_stage, to_stage),
+                happened_at=moment,
+                from_stage=from_stage,
+                to_stage=to_stage,
             )
         return deal
 
@@ -247,8 +269,9 @@ class Builder:
             close = self.today - timedelta(days=self.rng.randint(3, 350))
             reached = self.rng.choices(["new", "qualified", "proposal", "negotiation"], weights=[2, 4, 5, 4])[0]
             created = close - timedelta(days=self.rng.randint(20, 80))
-            self.add_deal(name, organization, contact, self.path_to(reached) + ["lost"],
-                          self.value(), close, created, close)
+            self.add_deal(
+                name, organization, contact, self.path_to(reached) + ["lost"], self.value(), close, created, close
+            )
             i += 1
         # Open, closing over the next 4 months, with a few running late.
         late_slots = {k: days for k, days in zip([2, 11, 19, 27, 31], LATE_DAYS)}
@@ -264,8 +287,9 @@ class Builder:
                     close = self.today + timedelta(days=self.rng.randint(5, 120))
                     created = self.today - timedelta(days=self.rng.randint(12, 110))
                 last_change = self.day_between(created + timedelta(days=1), self.yesterday)
-                self.add_deal(name, organization, contact, self.path_to(stage), self.value(), close,
-                              created, last_change)
+                self.add_deal(
+                    name, organization, contact, self.path_to(stage), self.value(), close, created, last_change
+                )
                 i += 1
                 open_index += 1
         self.number_columns()
@@ -301,23 +325,35 @@ class Builder:
 
     # Activities
 
-    def add_activity(self, *, type: str, description: str, happened_at: datetime, deal: dict | None = None,
-                     contact: dict | None = None, follow_up_date: date | None = None, done: bool = False,
-                     from_stage: str | None = None, to_stage: str | None = None) -> None:
-        self.data.activities.append({
-            "id": len(self.data.activities) + 1,
-            "type": type,
-            "contact_id": contact["id"] if contact else None,
-            "deal_id": deal["id"] if deal else None,
-            "description": description,
-            "from_stage": from_stage,
-            "to_stage": to_stage,
-            "happened_at": happened_at,
-            "follow_up_date": follow_up_date,
-            "done": done,
-            "created_at": happened_at,
-            "updated_at": happened_at,
-        })
+    def add_activity(
+        self,
+        *,
+        type: str,
+        description: str,
+        happened_at: datetime,
+        deal: dict | None = None,
+        contact: dict | None = None,
+        follow_up_date: date | None = None,
+        done: bool = False,
+        from_stage: str | None = None,
+        to_stage: str | None = None,
+    ) -> None:
+        self.data.activities.append(
+            {
+                "id": len(self.data.activities) + 1,
+                "type": type,
+                "contact_id": contact["id"] if contact else None,
+                "deal_id": deal["id"] if deal else None,
+                "description": description,
+                "from_stage": from_stage,
+                "to_stage": to_stage,
+                "happened_at": happened_at,
+                "follow_up_date": follow_up_date,
+                "done": done,
+                "created_at": happened_at,
+                "updated_at": happened_at,
+            }
+        )
 
     def wording(self, deal: dict | None, contact: dict | None, organization: dict | None) -> tuple[str, str]:
         kind = self.rng.choices(["call", "email", "note"], weights=[40, 35, 25])[0]
@@ -346,8 +382,9 @@ class Builder:
             last = min(self.yesterday, deal["close_date"]) if deal["stage"] not in OPEN_STAGES else self.yesterday
             for _ in range(count):
                 kind, text = self.wording(deal, contact, organization)
-                self.add_activity(type=kind, description=text, deal=deal,
-                                  happened_at=self.work_time(self.day_between(first, last)))
+                self.add_activity(
+                    type=kind, description=text, deal=deal, happened_at=self.work_time(self.day_between(first, last))
+                )
 
         for deal in self.data.deals:
             if deal["stage"] in OPEN_STAGES:
@@ -362,8 +399,12 @@ class Builder:
         while len([a for a in self.data.activities if a["type"] != "stage_change"]) < target:
             contact = self.rng.choices(pool, weights=[weights[c["status"]] for c in pool])[0]
             kind, text = self.wording(None, contact, orgs.get(contact["organization_id"]))
-            self.add_activity(type=kind, description=text, contact=contact,
-                              happened_at=self.work_time(self.day_between(window_start, self.yesterday)))
+            self.add_activity(
+                type=kind,
+                description=text,
+                contact=contact,
+                happened_at=self.work_time(self.day_between(window_start, self.yesterday)),
+            )
         self.build_follow_ups(people)
 
     def build_follow_ups(self, people: dict[int, dict]) -> None:
@@ -384,12 +425,24 @@ class Builder:
             logged = min(due, self.today) - timedelta(days=self.rng.randint(1, 9))
             if n % 5 < 3:
                 deal = self.rng.choice(open_deals)
-                self.add_activity(type=kind, description=text, deal=deal, happened_at=self.work_time(logged),
-                                  follow_up_date=due, done=is_done)
+                self.add_activity(
+                    type=kind,
+                    description=text,
+                    deal=deal,
+                    happened_at=self.work_time(logged),
+                    follow_up_date=due,
+                    done=is_done,
+                )
             else:
                 contact = self.rng.choice(self.data.contacts)
-                self.add_activity(type=kind, description=text, contact=contact, happened_at=self.work_time(logged),
-                                  follow_up_date=due, done=is_done)
+                self.add_activity(
+                    type=kind,
+                    description=text,
+                    contact=contact,
+                    happened_at=self.work_time(logged),
+                    follow_up_date=due,
+                    done=is_done,
+                )
 
     def build(self) -> SampleData:
         self.build_organizations()
@@ -413,52 +466,88 @@ def add_bulk(data: SampleData, count: int, today: date) -> None:
     created = at(today - timedelta(days=30), 9)
     first_org = len(data.organizations) + 1
     for i in range(count):
-        data.organizations.append({
-            "id": first_org + i, "name": f"{fake.company()} {i + 1}", "website": f"https://bulk{i + 1}.example.com",
-            "industry": rng.choice(seed_catalog.INDUSTRIES), "notes": None,
-            "created_at": created, "updated_at": created,
-        })
+        data.organizations.append(
+            {
+                "id": first_org + i,
+                "name": f"{fake.company()} {i + 1}",
+                "website": f"https://bulk{i + 1}.example.com",
+                "industry": rng.choice(seed_catalog.INDUSTRIES),
+                "notes": None,
+                "created_at": created,
+                "updated_at": created,
+            }
+        )
     org_ids = [o["id"] for o in data.organizations]
     first_contact = len(data.contacts) + 1
     for i in range(count):
         name = f"{fake.first_name()} {fake.last_name()}"
-        data.contacts.append({
-            "id": first_contact + i, "name": name, "email": f"person{i + 1}@bulk.example.com",
-            "phone": f"(555) 555-{i % 10000:04d}", "job_title": rng.choice(seed_catalog.JOB_TITLES),
-            "organization_id": rng.choice(org_ids), "status": rng.choice(["lead", "qualified", "customer"]),
-            "created_at": created, "updated_at": created,
-        })
+        data.contacts.append(
+            {
+                "id": first_contact + i,
+                "name": name,
+                "email": f"person{i + 1}@bulk.example.com",
+                "phone": f"(555) 555-{i % 10000:04d}",
+                "job_title": rng.choice(seed_catalog.JOB_TITLES),
+                "organization_id": rng.choice(org_ids),
+                "status": rng.choice(["lead", "qualified", "customer"]),
+                "created_at": created,
+                "updated_at": created,
+            }
+        )
     contact_ids = [c["id"] for c in data.contacts]
     names = [name for group in seed_catalog.DEAL_NAMES.values() for name in group]
-    positions = {stage: max([d["position"] for d in data.deals if d["stage"] == stage], default=-1) + 1
-                 for stage in ("new", "qualified", "proposal", "negotiation", "won", "lost")}
+    positions = {
+        stage: max([d["position"] for d in data.deals if d["stage"] == stage], default=-1) + 1
+        for stage in ("new", "qualified", "proposal", "negotiation", "won", "lost")
+    }
     first_deal = len(data.deals) + 1
     for i in range(count):
-        stage = rng.choices(["new", "qualified", "proposal", "negotiation", "won", "lost"],
-                            weights=[25, 22, 20, 18, 9, 6])[0]
-        close = today + timedelta(days=rng.randint(-10, 120)) if stage in OPEN_STAGES else (
-            today - timedelta(days=rng.randint(0, 80)))
-        data.deals.append({
-            "id": first_deal + i, "name": f"{rng.choice(names)} {i + 1}", "organization_id": rng.choice(org_ids),
-            "contact_id": rng.choice(contact_ids), "stage": stage, "value": rng.randint(20, 1500) * 100,
-            "probability": USUAL_PROBABILITY[stage], "close_date": close, "position": positions[stage],
-            "furthest_stage": "won" if stage == "won" else rng.choice(["new", "qualified", "proposal"]),
-            "created_at": created, "updated_at": created,
-        })
+        stage = rng.choices(
+            ["new", "qualified", "proposal", "negotiation", "won", "lost"], weights=[25, 22, 20, 18, 9, 6]
+        )[0]
+        close = (
+            today + timedelta(days=rng.randint(-10, 120))
+            if stage in OPEN_STAGES
+            else (today - timedelta(days=rng.randint(0, 80)))
+        )
+        data.deals.append(
+            {
+                "id": first_deal + i,
+                "name": f"{rng.choice(names)} {i + 1}",
+                "organization_id": rng.choice(org_ids),
+                "contact_id": rng.choice(contact_ids),
+                "stage": stage,
+                "value": rng.randint(20, 1500) * 100,
+                "probability": USUAL_PROBABILITY[stage],
+                "close_date": close,
+                "position": positions[stage],
+                "furthest_stage": "won" if stage == "won" else rng.choice(["new", "qualified", "proposal"]),
+                "created_at": created,
+                "updated_at": created,
+            }
+        )
         positions[stage] += 1
     deal_ids = [d["id"] for d in data.deals]
     first_activity = len(data.activities) + 1
     for i in range(count):
         on_deal = rng.random() < 0.5
         moment = at(today - timedelta(days=rng.randint(1, 90)), rng.randint(8, 17))
-        data.activities.append({
-            "id": first_activity + i, "type": rng.choice(["note", "call", "email"]),
-            "contact_id": None if on_deal else rng.choice(contact_ids),
-            "deal_id": rng.choice(deal_ids) if on_deal else None,
-            "description": rng.choice(seed_catalog.EMAILS).format(first="them", deal="order", industry="local"),
-            "from_stage": None, "to_stage": None, "happened_at": moment, "follow_up_date": None, "done": False,
-            "created_at": moment, "updated_at": moment,
-        })
+        data.activities.append(
+            {
+                "id": first_activity + i,
+                "type": rng.choice(["note", "call", "email"]),
+                "contact_id": None if on_deal else rng.choice(contact_ids),
+                "deal_id": rng.choice(deal_ids) if on_deal else None,
+                "description": rng.choice(seed_catalog.EMAILS).format(first="them", deal="order", industry="local"),
+                "from_stage": None,
+                "to_stage": None,
+                "happened_at": moment,
+                "follow_up_date": None,
+                "done": False,
+                "created_at": moment,
+                "updated_at": moment,
+            }
+        )
 
 
 def load(engine: Engine, data: SampleData) -> None:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from typing import Any, Literal
 
 from sqlalchemy import ColumnElement, Connection, Select, func, or_
@@ -12,7 +13,7 @@ PAGE_SIZE = 50
 Direction = Literal["asc", "desc"]
 
 
-def matching(query: Select, q: str | None, columns: list[ColumnElement]) -> Select:
+def matching(query: Select, q: str | None, columns: Sequence[ColumnElement]) -> Select:
     """Rows where any of the columns contains the search, ignoring case.
 
     `%` and `_` in the search are plain characters, not wildcards.
@@ -28,8 +29,8 @@ def page(
     query: Select,
     *,
     q: str | None,
-    search: list[ColumnElement],
-    sorts: dict[str, ColumnElement],
+    search: Sequence[ColumnElement],
+    sorts: Mapping[str, ColumnElement],
     sort: str,
     direction: str,
     page_number: int,

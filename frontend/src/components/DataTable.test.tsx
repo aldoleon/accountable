@@ -16,7 +16,14 @@ const rows: Row[] = [
   { id: 2, name: 'Bluegate Freight', value: 20 },
 ];
 
-function Harness({ total = 3214, page: startPage = 1, onOpen = () => {}, search = '', onClearSearch = () => {}, data = rows }: {
+function Harness({
+  total = 3214,
+  page: startPage = 1,
+  onOpen = () => {},
+  search = '',
+  onClearSearch = () => {},
+  data = rows,
+}: {
   total?: number;
   page?: number;
   onOpen?: (row: Row) => void;

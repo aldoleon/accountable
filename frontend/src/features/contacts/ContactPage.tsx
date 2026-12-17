@@ -27,7 +27,15 @@ export function ContactPage() {
 
   if (query.isPending) return <p className="py-10 text-center text-muted">Loading...</p>;
   if (query.isError)
-    return <RecordProblem error={query.error} what="Contact" back="/contacts" backLabel="Contacts" onRetry={() => void query.refetch()} />;
+    return (
+      <RecordProblem
+        error={query.error}
+        what="Contact"
+        back="/contacts"
+        backLabel="Contacts"
+        onRetry={() => void query.refetch()}
+      />
+    );
   const contact = query.data;
 
   return (

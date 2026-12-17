@@ -19,13 +19,34 @@
     "seed": "uv run python -m accountable.seed",
     "pretest": "node scripts/setup.mjs",
     "test": "node scripts/test.mjs",
-    "test:backend": "uv run pytest backend/tests",
+    "test:backend": "uv run pytest backend/tests --cov",
     "test:frontend": "npm run test -w frontend",
-    "test:e2e": "playwright test -c e2e/playwright.config.ts"
+    "test:e2e": "playwright test -c e2e/playwright.config.ts",
+    "precheck": "node scripts/setup.mjs",
+    "check": "node scripts/check.mjs",
+    "precheck:quick": "node scripts/setup.mjs",
+    "check:quick": "node scripts/check.mjs --quick",
+    "format": "prettier --write . && uv run ruff format backend",
+    "lint:prettier": "prettier --check .",
+    "lint:eslint": "eslint . --max-warnings 0",
+    "lint:ruff-format": "uv run ruff format --check backend",
+    "lint:ruff": "uv run ruff check backend",
+    "typecheck:frontend": "npm run typecheck -w frontend",
+    "typecheck:backend": "uv run ty check backend",
+    "secrets": "gitleaks git --redact --no-banner && gitleaks dir --redact --no-banner"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.0",
-    "concurrently": "^10.1.0"
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-jsx-a11y-x": "^0.2.1",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.76.0"
   }
 }

@@ -26,10 +26,10 @@ const FILTERS: { value: StageFilter; label: string }[] = [
   { value: 'lost', label: 'Lost' },
 ];
 
-/** A link in a table cell that opens its own record, not the row's. */
+/** A link in a table cell to another record. The row doesn't open when it's clicked. */
 function CellLink({ to, children }: { to: string; children: string | null }) {
   return (
-    <Link to={to} className="text-link hover:underline" onClick={(e) => e.stopPropagation()}>
+    <Link to={to} className="text-link hover:underline">
       {children}
     </Link>
   );
@@ -46,7 +46,10 @@ export function DealsPage() {
 
   const columns = useMemo(
     () => [
-      helper.accessor('name', { header: 'Name', cell: (info) => <span className="font-semibold">{info.getValue()}</span> }),
+      helper.accessor('name', {
+        header: 'Name',
+        cell: (info) => <span className="font-semibold">{info.getValue()}</span>,
+      }),
       helper.accessor('organization_name', {
         id: 'organization',
         header: 'Organization',
@@ -59,18 +62,30 @@ export function DealsPage() {
         id: 'contact',
         header: 'Main contact',
         cell: ({ row }) =>
-          row.original.contact_id ? <CellLink to={`/contacts/${row.original.contact_id}`}>{row.original.contact_name}</CellLink> : null,
+          row.original.contact_id ? (
+            <CellLink to={`/contacts/${row.original.contact_id}`}>{row.original.contact_name}</CellLink>
+          ) : null,
       }),
       helper.accessor('stage', { header: 'Stage', cell: (info) => <StageLabel stage={info.getValue()} /> }),
       helper.accessor('value', { header: 'Value', meta: { align: 'right' }, cell: (info) => money(info.getValue()) }),
-      helper.accessor('probability', { header: 'Probability', meta: { align: 'right' }, cell: (info) => percent(info.getValue()) }),
-      helper.accessor('expected', { header: 'Expected', meta: { align: 'right' }, cell: (info) => money(info.getValue()) }),
+      helper.accessor('probability', {
+        header: 'Probability',
+        meta: { align: 'right' },
+        cell: (info) => percent(info.getValue()),
+      }),
+      helper.accessor('expected', {
+        header: 'Expected',
+        meta: { align: 'right' },
+        cell: (info) => money(info.getValue()),
+      }),
       helper.accessor('close_date', {
         header: 'Close date',
         meta: { width: '230px' },
         cell: ({ row }) => (
           <span className="flex items-center gap-2 whitespace-nowrap">
-            <span className={cn('num', row.original.late && 'text-raspberry-text')}>{longDate(row.original.close_date)}</span>
+            <span className={cn('num', row.original.late && 'text-raspberry-text')}>
+              {longDate(row.original.close_date)}
+            </span>
             {row.original.late ? <LateTag days={row.original.days_late} /> : null}
           </span>
         ),
@@ -81,7 +96,12 @@ export function DealsPage() {
         meta: { width: '88px' },
         cell: ({ row }) => (
           <RowActions>
-            <Button variant="ghost" size="icon" aria-label={`Edit ${row.original.name}`} onClick={() => setForm({ open: true, deal: row.original })}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={`Edit ${row.original.name}`}
+              onClick={() => setForm({ open: true, deal: row.original })}
+            >
               <Pencil aria-hidden="true" />
             </Button>
             <Button

@@ -60,7 +60,12 @@ describe('DeleteDialog', () => {
     vi.stubGlobal('fetch', api.fetch);
     const onDeleted = vi.fn();
     renderWithApp(
-      <DeleteDialog target={{ kind: 'contact', id: 7, name: 'Maria Chen' }} open onOpenChange={() => {}} onDeleted={onDeleted} />,
+      <DeleteDialog
+        target={{ kind: 'contact', id: 7, name: 'Maria Chen' }}
+        open
+        onOpenChange={() => {}}
+        onDeleted={onDeleted}
+      />,
     );
     const dialog = await screen.findByRole('alertdialog', { name: 'Delete Maria Chen?' });
     await waitFor(() => expect(dialog).toHaveTextContent('The 2 deals where Maria Chen is the main contact stay'));

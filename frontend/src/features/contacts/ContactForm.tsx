@@ -52,20 +52,35 @@ export function ContactForm({ open, onOpenChange, contact, status, onSaved }: Pr
   );
 }
 
-function ContactFields({ contact, status, onSaved }: { contact?: Contact; status?: Status; onSaved: (c: ContactDetail) => void }) {
+/** The form's starting values: the contact's own, or empty with the given status. */
+function startingValues(contact?: Contact, status?: Status): Values {
+  return {
+    name: contact?.name ?? '',
+    email: contact?.email ?? '',
+    phone: contact?.phone ?? '',
+    job_title: contact?.job_title ?? '',
+    organization:
+      contact?.organization_id && contact.organization_name
+        ? { id: contact.organization_id, name: contact.organization_name }
+        : null,
+    status: contact?.status ?? status ?? 'lead',
+  };
+}
+
+function ContactFields({
+  contact,
+  status,
+  onSaved,
+}: {
+  contact?: Contact;
+  status?: Status;
+  onSaved: (c: ContactDetail) => void;
+}) {
   const save = useSaveContact(contact?.id);
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     mode: 'onTouched',
-    defaultValues: {
-      name: contact?.name ?? '',
-      email: contact?.email ?? '',
-      phone: contact?.phone ?? '',
-      job_title: contact?.job_title ?? '',
-      organization:
-        contact?.organization_id && contact.organization_name ? { id: contact.organization_id, name: contact.organization_name } : null,
-      status: contact?.status ?? status ?? 'lead',
-    },
+    defaultValues: startingValues(contact, status),
   });
   const errors = form.formState.errors;
 
@@ -100,14 +115,28 @@ function ContactFields({ contact, status, onSaved }: { contact?: Contact; status
         </Field>
         <div className="grid grid-cols-2 gap-4">
           <Field id="contact-email" label="Email" error={errors.email?.message}>
-            <Input type="email" {...fieldAria('contact-email', errors.email?.message)} autoComplete="off" {...form.register('email')} />
+            <Input
+              type="email"
+              {...fieldAria('contact-email', errors.email?.message)}
+              autoComplete="off"
+              {...form.register('email')}
+            />
           </Field>
           <Field id="contact-phone" label="Phone" error={errors.phone?.message}>
-            <Input type="tel" {...fieldAria('contact-phone', errors.phone?.message)} autoComplete="off" {...form.register('phone')} />
+            <Input
+              type="tel"
+              {...fieldAria('contact-phone', errors.phone?.message)}
+              autoComplete="off"
+              {...form.register('phone')}
+            />
           </Field>
         </div>
         <Field id="contact-job-title" label="Job title" error={errors.job_title?.message}>
-          <Input {...fieldAria('contact-job-title', errors.job_title?.message)} autoComplete="off" {...form.register('job_title')} />
+          <Input
+            {...fieldAria('contact-job-title', errors.job_title?.message)}
+            autoComplete="off"
+            {...form.register('job_title')}
+          />
         </Field>
         <div className="grid grid-cols-[minmax(0,1fr)_180px] gap-4">
           <Field id="contact-organization" label="Organization" error={errors.organization?.message}>

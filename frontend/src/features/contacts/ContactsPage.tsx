@@ -45,24 +45,26 @@ export function ContactsPage() {
 
   const columns = useMemo(
     () => [
-      helper.accessor('name', { header: 'Name', cell: (info) => <span className="font-semibold">{info.getValue()}</span> }),
+      helper.accessor('name', {
+        header: 'Name',
+        cell: (info) => <span className="font-semibold">{info.getValue()}</span>,
+      }),
       helper.accessor('organization_name', {
         id: 'organization',
         header: 'Organization',
         cell: ({ row }) =>
           row.original.organization_id ? (
-            <Link
-              to={`/organizations/${row.original.organization_id}`}
-              className="text-link hover:underline"
-              onClick={(e) => e.stopPropagation()}
-            >
+            <Link to={`/organizations/${row.original.organization_id}`} className="text-link hover:underline">
               {row.original.organization_name}
             </Link>
           ) : null,
       }),
       helper.accessor('job_title', { header: 'Job title', cell: (info) => info.getValue() ?? '' }),
       helper.accessor('email', { header: 'Email', cell: (info) => info.getValue() ?? '' }),
-      helper.accessor('phone', { header: 'Phone', cell: (info) => <span className="whitespace-nowrap">{info.getValue() ?? ''}</span> }),
+      helper.accessor('phone', {
+        header: 'Phone',
+        cell: (info) => <span className="whitespace-nowrap">{info.getValue() ?? ''}</span>,
+      }),
       helper.accessor('status', { header: 'Status', cell: (info) => <StatusChip status={info.getValue()} /> }),
       helper.display({
         id: 'actions',
@@ -70,7 +72,12 @@ export function ContactsPage() {
         meta: { width: '88px' },
         cell: ({ row }) => (
           <RowActions>
-            <Button variant="ghost" size="icon" aria-label={`Edit ${row.original.name}`} onClick={() => setForm({ open: true, contact: row.original })}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={`Edit ${row.original.name}`}
+              onClick={() => setForm({ open: true, contact: row.original })}
+            >
               <Pencil aria-hidden="true" />
             </Button>
             <Button
@@ -132,7 +139,10 @@ export function ContactsPage() {
           onClearSearch={() => table.setSearch('')}
           empty={
             status ? (
-              <EmptyState title={`No ${FILTERS.find((f) => f.value === status)!.label.toLowerCase()} yet`} action={add} />
+              <EmptyState
+                title={`No ${FILTERS.find((f) => f.value === status)!.label.toLowerCase()} yet`}
+                action={add}
+              />
             ) : (
               <EmptyState title="No contacts yet" text="Add the people you talk to." action={add} />
             )

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router';
 import type { SortDir } from './DataTable';
 
@@ -9,6 +10,13 @@ type Change = Record<string, string | number | null>;
  */
 export function useTableParams(filterKey?: string) {
   const [params, setParams] = useSearchParams();
+  // React Router's setSearchParams builds on the params of the last render, so two changes before
+  // the next render, such as a sort just as a typed search lands, would undo each other.
+  // Each change builds on the newest params instead.
+  const newest = useRef(params);
+  useEffect(() => {
+    newest.current = params;
+  }, [params]);
   const q = params.get('q') ?? '';
   const sort = params.get('sort') ?? 'name';
   const dir: SortDir = params.get('dir') === 'desc' ? 'desc' : 'asc';
@@ -16,19 +24,19 @@ export function useTableParams(filterKey?: string) {
   const filter = filterKey ? (params.get(filterKey) ?? '') : '';
 
   function update(change: Change, replace = false) {
-    setParams(
-      (current) => {
-        const next = new URLSearchParams(current);
-        for (const [key, value] of Object.entries(change)) {
-          const isDefault =
-            value === null || value === '' || (key === 'page' && value === 1) || (key === 'dir' && value === 'asc') || (key === 'sort' && value === 'name');
-          if (isDefault) next.delete(key);
-          else next.set(key, String(value));
-        }
-        return next;
-      },
-      { replace },
-    );
+    const next = new URLSearchParams(newest.current);
+    for (const [key, value] of Object.entries(change)) {
+      const isDefault =
+        value === null ||
+        value === '' ||
+        (key === 'page' && value === 1) ||
+        (key === 'dir' && value === 'asc') ||
+        (key === 'sort' && value === 'name');
+      if (isDefault) next.delete(key);
+      else next.set(key, String(value));
+    }
+    newest.current = next;
+    setParams(next, { replace });
   }
 
   return {

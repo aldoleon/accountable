@@ -12,11 +12,20 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 A change that alters the product updates `docs/spec.md` on its branch, so the spec describes the product as it will be once the change is merged.
 
-## Testing
+## Checks and tests
 
-Run `npm test` from the repo root after any change, and make sure it passes before you call the work done.
+Run `npm run check` from the repo root after any change, and make sure it passes before you call the work done.
 
-- It runs all three suites in order: backend unit tests (pytest), frontend unit tests (TypeScript type check, then Vitest), and the end-to-end tests (Playwright, in the installed Google Chrome).
+- It runs Prettier and ESLint (frontend, end-to-end tests and scripts), ruff format and ruff check (backend), tsc and ty, gitleaks over the files and the git history, and then `npm test`.
+- ESLint and ruff fail any function with a cyclomatic complexity over 15. The unit tests fail below 80% line coverage, for the backend and the frontend each.
+- It runs every step even when an earlier one fails, prints a PASS or FAIL summary, and exits non-zero if any step fails.
+- `npm run check:quick` runs the same without the end-to-end tests. `npm run format` fixes the formatting.
+- It needs gitleaks installed: `winget install Gitleaks.Gitleaks` on Windows, `brew install gitleaks` on Mac.
+- Fix what the checks find in the code. Don't turn off or weaken a rule, or add a comment that silences one, without asking first.
+
+`npm test` runs the three test suites:
+
+- In order: backend unit tests (pytest), frontend unit tests (TypeScript type check, then Vitest), and the end-to-end tests (Playwright, in the installed Google Chrome).
 - It runs every suite even when an earlier one fails, prints a PASS or FAIL summary, and exits non-zero if any test fails.
 - The end-to-end tests start the app themselves on ports 8010, 8011 and 5174, with their own database, so nothing else needs to be running and your data is never touched.
 - To run one suite: `npm run test:backend`, `npm run test:frontend` or `npm run test:e2e`.

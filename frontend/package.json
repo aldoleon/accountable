@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "test": "tsc -b && vitest run"
+    "test": "tsc -b && vitest run --coverage",
+    "typecheck": "tsc -b"
   },
   "dependencies": {
     "@fontsource/instrument-sans": "^5.3.1",
@@ -44,6 +45,7 @@
     "@types/react-dom": "^19.3.0",
     "@types/react-window": "^1.8.8",
     "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.2.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",

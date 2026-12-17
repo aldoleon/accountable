@@ -46,6 +46,7 @@ export function RecordPicker({
   describedBy?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const listId = `${id}-options`;
   const searchLabel = kind === 'organizations' ? 'Search organizations' : 'Search contacts';
   const [search, setSearch] = useState('');
   const q = useDebounced(search);
@@ -70,6 +71,7 @@ export function RecordPicker({
           type="button"
           role="combobox"
           aria-expanded={open}
+          aria-controls={listId}
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
           className={cn(fieldClass, 'flex h-10 items-center justify-between gap-2 text-left')}
@@ -79,6 +81,7 @@ export function RecordPicker({
         </button>
       </PopoverTrigger>
       <PopoverContent
+        id={listId}
         aria-label={kind === 'organizations' ? 'Pick an organization' : 'Pick a contact'}
         className="w-[var(--radix-popover-trigger-width)] min-w-64 p-0"
       >
@@ -101,12 +104,16 @@ export function RecordPicker({
                     id: row.id,
                     name: row.name,
                     organization:
-                      row.organization_id && row.organization_name ? { id: row.organization_id, name: row.organization_name } : null,
+                      row.organization_id && row.organization_name
+                        ? { id: row.organization_id, name: row.organization_name }
+                        : null,
                   })
                 }
               >
                 <span className="truncate">{row.name}</span>
-                {row.organization_name ? <span className="ml-auto truncate pl-3 text-xs text-muted">{row.organization_name}</span> : null}
+                {row.organization_name ? (
+                  <span className="ml-auto truncate pl-3 text-xs text-muted">{row.organization_name}</span>
+                ) : null}
                 {value?.id === row.id ? <Check aria-hidden="true" className="size-4 shrink-0" /> : null}
               </CommandItem>
             ))}

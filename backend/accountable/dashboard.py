@@ -7,7 +7,7 @@ this month and the 11 before it. Deals count as won in the month of their close 
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta
-from typing import Literal
+from typing import Any, Literal
 
 from fastapi import APIRouter
 from pydantic import BaseModel
@@ -126,7 +126,6 @@ _ENTRY = (
 
 def dashboard(conn: Connection) -> dict:
     today = config.today()
-    this_month = first_of_month(today)
     months = [first_of_month(today, n) for n in range(-11, 1)]
     window = and_(deals.c.close_date >= months[0], deals.c.close_date < first_of_month(today, 1))
 
@@ -140,9 +139,12 @@ def dashboard(conn: Connection) -> dict:
             .group_by(month_key)
         )
     }
-    by_month = [
-        {"month": m.strftime("%Y-%m"), "won": won.get(m.strftime("%Y-%m"), (0, 0))[0],
-         "revenue": won.get(m.strftime("%Y-%m"), (0, 0))[1]}
+    by_month: list[dict[str, Any]] = [
+        {
+            "month": m.strftime("%Y-%m"),
+            "won": won.get(m.strftime("%Y-%m"), (0, 0))[0],
+            "revenue": won.get(m.strftime("%Y-%m"), (0, 0))[1],
+        }
         for m in months
     ]
     won_count = sum(m["won"] for m in by_month)
@@ -153,8 +155,12 @@ def dashboard(conn: Connection) -> dict:
     stage_rows = {
         stage: (count, value, expected)
         for stage, count, value, expected in conn.execute(
-            select(deals.c.stage, func.count(), func.sum(deals.c.value),
-                   func.sum(deals.c.value * deals.c.probability / 100.0))
+            select(
+                deals.c.stage,
+                func.count(),
+                func.sum(deals.c.value),
+                func.sum(deals.c.value * deals.c.probability / 100.0),
+            )
             .where(is_open)
             .group_by(deals.c.stage)
         )
@@ -208,12 +214,14 @@ def funnel(conn: Connection, since: datetime) -> list[dict]:
         count = sum(reached.get(s, (0, 0))[0] for s in later)
         value = sum(reached.get(s, (0, 0))[1] for s in later)
         previous = steps[-1]["value"] if steps else None
-        steps.append({
-            "stage": stage,
-            "deals": count,
-            "value": value,
-            "share": (100 * value / previous if previous else None) if i else None,
-        })
+        steps.append(
+            {
+                "stage": stage,
+                "deals": count,
+                "value": value,
+                "share": (100 * value / previous if previous else None) if i else None,
+            }
+        )
     return steps
 
 
@@ -246,5 +254,3 @@ def recent_activity(conn: Connection) -> list[dict]:
 def dashboard_route(engine: EngineDep):
     with engine.connect() as conn:
         return dashboard(conn)
-
-

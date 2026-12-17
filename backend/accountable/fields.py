@@ -11,6 +11,7 @@ from typing import Any
 
 from fastapi import HTTPException
 from pydantic import BeforeValidator, Field
+from pydantic_core import PydanticCustomError
 
 
 class FieldErrors(Exception):
@@ -25,19 +26,24 @@ def not_found(what: str) -> HTTPException:
     return HTTPException(status_code=404, detail=f"{what} not found")
 
 
+def invalid(message: str) -> PydanticCustomError:
+    """What a field rule raises: Pydantic reports it with `message` as it stands."""
+    return PydanticCustomError("invalid", "{message}", {"message": message})
+
+
 def text(max_length: int, required: str | None = None) -> BeforeValidator:
     """Trimmed text. Empty becomes None, or the `required` message when it's required."""
 
     def check(value: Any) -> str | None:
         if value is None or (isinstance(value, str) and not value.strip()):
             if required:
-                raise ValueError(required)
+                raise invalid(required)
             return None
         if not isinstance(value, str):
-            raise ValueError(required or "Enter text")
+            raise invalid(required or "Enter text")
         value = value.strip()
         if len(value) > max_length:
-            raise ValueError(f"Use {max_length:,} characters or fewer")
+            raise invalid(f"Use {max_length:,} characters or fewer")
         return value
 
     return BeforeValidator(check)
@@ -48,13 +54,13 @@ def whole_number(low: int, high: int, message: str, optional: bool = False) -> B
         if optional and (value is None or value == ""):
             return None
         if isinstance(value, bool):
-            raise ValueError(message)
+            raise invalid(message)
         if isinstance(value, float) and value.is_integer():
             value = int(value)
         if isinstance(value, str) and value.strip().lstrip("-").isdigit():
             value = int(value.strip())
         if not isinstance(value, int) or not low <= value <= high:
-            raise ValueError(message)
+            raise invalid(message)
         return value
 
     return BeforeValidator(check)
@@ -63,7 +69,7 @@ def whole_number(low: int, high: int, message: str, optional: bool = False) -> B
 def choice(values: tuple[str, ...], message: str) -> BeforeValidator:
     def check(value: Any) -> str:
         if value not in values:
-            raise ValueError(message)
+            raise invalid(message)
         return value
 
     return BeforeValidator(check)
@@ -73,14 +79,14 @@ def a_date(message: str, required: bool = True) -> BeforeValidator:
     def check(value: Any) -> date | None:
         if value is None or value == "":
             if required:
-                raise ValueError(message)
+                raise invalid(message)
             return None
         if isinstance(value, date) and not isinstance(value, datetime):
             return value
         try:
             return date.fromisoformat(str(value))
         except ValueError:
-            raise ValueError(message) from None
+            raise invalid(message) from None
 
     return BeforeValidator(check)
 
@@ -91,11 +97,11 @@ def a_time(message: str) -> BeforeValidator:
             parsed = value
         else:
             try:
-                parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+                parsed = datetime.fromisoformat(str(value))
             except ValueError:
-                raise ValueError(message) from None
+                raise invalid(message) from None
         if parsed.tzinfo is None:
-            raise ValueError(message)
+            raise invalid(message)
         return parsed
 
     return BeforeValidator(check)
@@ -108,7 +114,7 @@ def record_id(message: str) -> BeforeValidator:
         if value is None or value == "":
             return None
         if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-            raise ValueError(message)
+            raise invalid(message)
         return value
 
     return BeforeValidator(check)

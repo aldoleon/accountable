@@ -81,7 +81,10 @@ function startingValues(deal: Deal | DealDetail | undefined, stage: Stage = 'new
   if (deal) {
     return {
       name: deal.name,
-      organization: deal.organization_id && deal.organization_name ? { id: deal.organization_id, name: deal.organization_name } : null,
+      organization:
+        deal.organization_id && deal.organization_name
+          ? { id: deal.organization_id, name: deal.organization_name }
+          : null,
       contact: deal.contact_id && deal.contact_name ? { id: deal.contact_id, name: deal.contact_name } : null,
       stage: deal.stage,
       value: String(deal.value),
@@ -102,7 +105,15 @@ function startingValues(deal: Deal | DealDetail | undefined, stage: Stage = 'new
 
 type Notes = { probability?: string; close_date?: string; organization?: string };
 
-function DealFields({ deal, stage, onSaved }: { deal?: Deal | DealDetail; stage?: Stage; onSaved: (d: DealDetail) => void }) {
+function DealFields({
+  deal,
+  stage,
+  onSaved,
+}: {
+  deal?: Deal | DealDetail;
+  stage?: Stage;
+  onSaved: (d: DealDetail) => void;
+}) {
   const save = useSaveDeal(deal?.id);
   const form = useForm<Values>({
     resolver: zodResolver(schema),
@@ -126,8 +137,12 @@ function DealFields({ deal, stage, onSaved }: { deal?: Deal | DealDetail; stage?
       setNotes(next);
     },
   });
-  const probabilityField = form.register('probability', { onChange: () => setNotes((n) => ({ ...n, probability: undefined })) });
-  const closeDateField = form.register('close_date', { onChange: () => setNotes((n) => ({ ...n, close_date: undefined })) });
+  const probabilityField = form.register('probability', {
+    onChange: () => setNotes((n) => ({ ...n, probability: undefined })),
+  });
+  const closeDateField = form.register('close_date', {
+    onChange: () => setNotes((n) => ({ ...n, close_date: undefined })),
+  });
 
   const submit = form.handleSubmit((values) =>
     save.mutate(
@@ -160,7 +175,12 @@ function DealFields({ deal, stage, onSaved }: { deal?: Deal | DealDetail; stage?
           <Input {...fieldAria('deal-name', errors.name?.message)} autoComplete="off" {...form.register('name')} />
         </Field>
         <div className="grid grid-cols-2 gap-4">
-          <Field id="deal-organization" label="Organization" error={errors.organization?.message} note={notes.organization}>
+          <Field
+            id="deal-organization"
+            label="Organization"
+            error={errors.organization?.message}
+            note={notes.organization}
+          >
             <Controller
               control={form.control}
               name="organization"
@@ -175,7 +195,13 @@ function DealFields({ deal, stage, onSaved }: { deal?: Deal | DealDetail; stage?
                   }}
                   noneLabel="No organization"
                   invalid={!!errors.organization}
-                  describedBy={errors.organization ? 'deal-organization-error' : notes.organization ? 'deal-organization-note' : undefined}
+                  describedBy={
+                    errors.organization
+                      ? 'deal-organization-error'
+                      : notes.organization
+                        ? 'deal-organization-note'
+                        : undefined
+                  }
                 />
               )}
             />
@@ -227,7 +253,13 @@ function DealFields({ deal, stage, onSaved }: { deal?: Deal | DealDetail; stage?
           </Field>
         </div>
         <div className="grid grid-cols-2 gap-4">
-          <Field id="deal-probability" label="Probability of close (%)" required error={errors.probability?.message} note={notes.probability}>
+          <Field
+            id="deal-probability"
+            label="Probability of close (%)"
+            required
+            error={errors.probability?.message}
+            note={notes.probability}
+          >
             <Input
               {...fieldAria('deal-probability', errors.probability?.message, notes.probability)}
               inputMode="numeric"
@@ -236,7 +268,13 @@ function DealFields({ deal, stage, onSaved }: { deal?: Deal | DealDetail; stage?
               {...probabilityField}
             />
           </Field>
-          <Field id="deal-close-date" label="Close date" required error={errors.close_date?.message} note={notes.close_date}>
+          <Field
+            id="deal-close-date"
+            label="Close date"
+            required
+            error={errors.close_date?.message}
+            note={notes.close_date}
+          >
             <Input
               type="date"
               {...fieldAria('deal-close-date', errors.close_date?.message, notes.close_date)}

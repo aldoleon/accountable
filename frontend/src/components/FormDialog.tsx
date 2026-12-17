@@ -113,7 +113,11 @@ export function fieldAria(id: string, error?: string, note?: unknown) {
  * Puts the server's field errors under their fields. Any other failure, or an
  * error for a field the form doesn't have, becomes a message at the bottom.
  */
-export function showSaveError<F extends string>(error: unknown, fields: readonly F[], setError: (field: F, error: { message: string }) => void) {
+export function showSaveError<F extends string>(
+  error: unknown,
+  fields: readonly F[],
+  setError: (field: F, error: { message: string }) => void,
+) {
   if (error instanceof ApiError && error.status === 422) {
     let shown = false;
     for (const [field, message] of Object.entries(error.fieldErrors)) {

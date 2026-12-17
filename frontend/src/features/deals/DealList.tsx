@@ -20,7 +20,9 @@ export function DealList({ deals, empty }: { deals: DealSummary[]; empty: string
           <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[13px]">
             <StageLabel stage={deal.stage} />
             <span className="flex items-center gap-2">
-              <span className={cn('num', deal.late ? 'text-raspberry-text' : 'text-muted')}>{longDate(deal.close_date)}</span>
+              <span className={cn('num', deal.late ? 'text-raspberry-text' : 'text-muted')}>
+                {longDate(deal.close_date)}
+              </span>
               {deal.late ? <LateTag days={deal.days_late} /> : null}
             </span>
           </div>

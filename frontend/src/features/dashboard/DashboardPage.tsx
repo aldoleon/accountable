@@ -20,7 +20,9 @@ export function DashboardPage() {
         {data ? <p className="font-serif text-[21px] text-muted">{fullDate(data.today)}</p> : null}
       </div>
       {query.isPending ? <p className="py-10 text-center text-muted">Loading...</p> : null}
-      {query.isError ? <ErrorState className="panel" message={messageFor(query.error)} onRetry={() => void query.refetch()} /> : null}
+      {query.isError ? (
+        <ErrorState className="panel" message={messageFor(query.error)} onRetry={() => void query.refetch()} />
+      ) : null}
       {data ? (
         <div className="grid grid-cols-[minmax(0,1fr)_400px] items-start gap-5">
           <div className="grid gap-5">
@@ -31,7 +33,10 @@ export function DashboardPage() {
               <Funnel steps={data.funnel} />
             </div>
           </div>
-          <aside aria-label="Follow-ups and recent activity" className="sticky top-[92px] rounded-panel bg-panel px-6 py-[22px]">
+          <aside
+            aria-label="Follow-ups and recent activity"
+            className="sticky top-[92px] rounded-panel bg-panel px-6 py-[22px]"
+          >
             <FollowUps followUps={data.follow_ups} />
             <RecentActivity entries={data.recent_activity} />
           </aside>

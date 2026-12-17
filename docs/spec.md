@@ -193,10 +193,11 @@ Accountable comes with realistic sample data, so every screen looks alive the fi
 
 ### 1.7 Running and resetting
 
-- Node 24 or later and uv are installed once by hand. After that, each command below works the same on Mac, Linux and Windows, and only the first run needs the internet, to install packages.
+- Node 24 or later and uv are installed once by hand, and gitleaks too for `npm run check`. After that, each command below works the same on Mac, Linux and Windows, and only the first run needs the internet, to install packages.
 - `npm run dev` starts the backend and the frontend together and opens the dashboard in the browser. On the first run it also installs the npm and Python packages and creates the database with the sample data.
 - `npm run seed` asks you to type `yes`, then replaces all the data with the sample data. It works while the app is running, and a browser refresh then shows the sample data. `npm run seed -- --yes` skips the question, for scripts and tests.
-- `npm test` runs every unit and end-to-end test, and fails if any test fails. The tests use a database of their own.
+- `npm test` runs every unit and end-to-end test, and fails if any test fails, or if the unit tests cover less than 80% of the backend's or the frontend's lines. The tests use a database of their own.
+- `npm run check` runs the formatters' and linters' checks, the type checks and a secret scan, then `npm test`, and fails if any of them fails. `npm run format` fixes the formatting.
 - How to install, start, reset and test the app belongs in `docs/STATUS.md`. `README.md` is the course's own guide and stays as it is.
 
 ### 1.8 Quality
@@ -364,6 +365,8 @@ Empty states, for example when a follow-up list is empty: "Nothing due in the ne
 
 **Tools:** concurrently (runs the backend and the frontend together), Vitest with Testing Library, pytest with FastAPI's test client, Playwright Test with the installed Google Chrome, and axe-core for Playwright (accessibility checks).
 
+**Checks:** Prettier and ESLint, with the recommended rules of typescript-eslint, React Hooks and jsx-a11y-x (the ESLint community's accessibility plugin, which supports ESLint 10), for the frontend, the end-to-end tests and the scripts; ruff (format and check) and ty for the backend; tsc; gitleaks; and coverage from pytest-cov and Vitest's V8 provider. TypeScript 7 has no API yet, so typescript-eslint uses Microsoft's TypeScript 6 package, `@typescript/typescript6`, installed at the root under the name `typescript`, while the frontend's `tsc` is TypeScript 7.
+
 ### 3.3 Folders
 
 ```
@@ -374,7 +377,7 @@ backend/migrations/     Alembic
 backend/tests/          pytest
 frontend/src/           app shell, API client, one folder per section in features/, shared UI in components/
 e2e/                    Playwright tests and their config
-scripts/                first-run setup and the test runner
+scripts/                first-run setup, and the runners for the tests and the checks
 data/                   the database (not committed)
 docs/                   this spec, the stack, status, review policy, mockups, and a folder per change in changes/
 ```
@@ -428,7 +431,11 @@ Each list accepts only its own columns for `sort`. A move checks that `after_id`
 
 - `npm run dev`: first-run setup (npm packages if missing, `uv sync`), then the backend on port 8000 and the frontend on port 5173, together, opening the browser. Ctrl+C stops both. `ACCOUNTABLE_API_PORT` and `ACCOUNTABLE_WEB_PORT` change the ports.
 - `npm run seed`: resets the data, after asking. `--bulk N` adds N records to each table on top of the sample data, for the speed tests.
-- `npm test`: the backend tests, the frontend tests (type check, then Vitest), then the end-to-end tests. It runs every suite even when an earlier one fails, prints a PASS or FAIL summary, and exits non-zero if any test fails. `npm run test:backend`, `npm run test:frontend` and `npm run test:e2e` run one suite.
+- `npm test`: the backend tests, the frontend tests (type check, then Vitest), then the end-to-end tests. It runs every suite even when an earlier one fails, prints a PASS or FAIL summary, and exits non-zero if any test fails. `npm run test:backend`, `npm run test:frontend` and `npm run test:e2e` run one suite. The unit suites fail below 80% line coverage.
+- `npm run check`: Prettier and ESLint, ruff format and ruff check, tsc and ty, gitleaks, then the three test suites. Like `npm test` it runs every step, prints a PASS or FAIL summary and exits non-zero if any step failed. `npm run check:quick` leaves out the end-to-end tests.
+  - ESLint and ruff limit each function's cyclomatic complexity to 15.
+  - gitleaks scans the git history and every file in the folder, with its default rules. It skips the git-ignored `.env` and `.venv` (the installed Python packages).
+- `npm run format`: Prettier and ruff format fix the formatting.
 - `ACCOUNTABLE_DB_PATH` points the backend at another database file. The backend tests use a fresh one in a temporary folder.
 - `ACCOUNTABLE_TODAY` fixes the backend's date, so the backend tests give the same answers on any day.
 - The end-to-end tests start the app themselves on ports 8010, 8011 and 5174, with their own database, so nothing else needs to be running.
@@ -437,12 +444,12 @@ Each list accepts only its own columns for `sort`. A move checks that `after_id`
 
 | Area | Proof |
 | --- | --- |
-| Starting | End-to-end: the app opens on the dashboard with sample data on every page. pytest: a new database gets the sample data, an emptied one stays empty, and records survive a new app instance |
-| Tables, forms and deleting | End-to-end for each table: add, search, sort, edit and delete, each delete dialog's wording, the filters, "New lead", and links between record pages. pytest for the field rules, search, sorting, paging, filter counts and the delete rules. Vitest for the table, search box, delete dialog wording, deal form and contacts page |
+| Starting | End-to-end: the app opens on the dashboard with sample data on every page. pytest: a new database gets the sample data, an emptied one stays empty, and records survive a new app instance. Vitest: "Starting Accountable" while the backend starts, and Try again once it gives up |
+| Tables, forms and deleting | End-to-end for each table: add, search, sort, edit and delete, each delete dialog's wording, the filters, "New lead", and links between record pages. pytest for the field rules, search, sorting, paging, filter counts and the delete rules. Vitest for the table, search box, delete dialog wording, deal form, each table page and each record page, including a link in a row opening its own record |
 | Saving and reset | End-to-end: changes are still there after a reload and a backend restart, and the reset brings back the sample data. pytest for the reset, including while the database is open |
 | Stage rules | pytest through both a deal update and a move: probability, close date, customer status, stage-change entry, furthest stage and place in the column |
-| Pipeline | End-to-end: drag with the mouse and with the keyboard, between columns and within one; the order after a reload; the totals; the Move to menu; adding in a column; Late tags; the links from Won and Lost to the Deals table; a deal dragged to Won raising this month's revenue. pytest for moves, positions and the 90-day edge. Vitest for the board's moves and totals |
-| Timelines and follow-ups | End-to-end: log activities with a follow-up, see them in each timeline and on the dashboard, mark one done, edit and delete. pytest for the roll-ups, order and cursor paging |
+| Pipeline | End-to-end: drag with the mouse and with the keyboard, between columns and within one; the order after a reload; the totals; the Move to menu; adding in a column; Late tags; the links from Won and Lost to the Deals table; a deal dragged to Won raising this month's revenue. pytest for moves, positions and the 90-day edge. Vitest for the board's moves and totals, and the board page: its columns, opening a card, the Move to menu, a failed move and adding in a column |
+| Timelines and follow-ups | End-to-end: log activities with a follow-up, see them in each timeline and on the dashboard, mark one done, edit and delete. pytest for the roll-ups, order and cursor paging. Vitest for logging with Ctrl+Enter, marking a follow-up done, editing, deleting and older pages |
 | Dashboard | pytest: every figure against a known set of data on fixed dates, including month edges. End-to-end: the figures match the API's, and a won deal or new follow-up shows up. Vitest for the figures, follow-up groups and chart summaries |
 | Sample data | pytest: counts, every status and stage, won deals in every month, customers, stage paths, follow-ups, and the same data twice on one day |
 | Speed | pytest: API timings with 3,000 rows in each table. Still to write (see `docs/STATUS.md`): end-to-end timings of the board and a search with 3,000 deals, within the budgets in 1.8 |
