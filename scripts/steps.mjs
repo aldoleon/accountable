@@ -15,6 +15,19 @@ export const testSuites = [
   { name: 'End-to-end tests (Playwright)', script: 'test:e2e' },
 ];
 
+/** Exits with install instructions if gitleaks, the secret scanner, is missing. */
+export function requireGitleaks() {
+  // gitleaks is a program of its own, like uv, rather than an npm or Python package.
+  const gitleaks = spawnSync('gitleaks version', { cwd: root, stdio: 'ignore', shell: true });
+  if (gitleaks.status === 0) return;
+  console.error(
+    '\nThe checks need gitleaks, the secret scanner, and it is not installed.\n' +
+      'Install it with "winget install Gitleaks.Gitleaks" on Windows or "brew install gitleaks" on Mac,\n' +
+      'or see https://github.com/gitleaks/gitleaks#installing, then open a new terminal and try again.\n',
+  );
+  process.exit(1);
+}
+
 function runScript({ name, script }) {
   console.log(`\n== ${name}: npm run ${script}\n`);
   const started = Date.now();

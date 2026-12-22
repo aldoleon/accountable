@@ -11,6 +11,7 @@
     "frontend"
   ],
   "scripts": {
+    "prepare": "lefthook install",
     "predev": "node scripts/setup.mjs",
     "dev": "concurrently --kill-others --names api,web --prefix-colors cyan,green \"npm:dev:api\" \"npm:dev:web\"",
     "dev:api": "uv run python -m accountable",
@@ -45,6 +46,7 @@
     "eslint-plugin-jsx-a11y-x": "^0.2.1",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
+    "lefthook": "^2.3.3",
     "prettier": "^3.10.3",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-eslint": "^8.76.0"

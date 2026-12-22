@@ -1,4 +1,4 @@
-# Prettier formats the code only: the frontend, the end-to-end tests and the scripts.
+# Prettier formats the code only: the frontend, the end-to-end tests, the scripts and the Claude Code hooks.
 # The docs, the course material and the lock files keep their own layout.
 # Prettier also skips everything in .gitignore.
 /*
@@ -6,3 +6,6 @@
 !/e2e/
 !/scripts/
 !/eslint.config.js
+!/.claude/
+/.claude/*
+!/.claude/hooks/

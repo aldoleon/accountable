@@ -1,0 +1,38 @@
+# Git hooks, installed into .git/hooks by `npm install`. See https://lefthook.dev/configuration/
+# The pre-commit hook leaves out the tests to stay quick: `npm run check` runs them.
+# To skip it once: `git commit --no-verify`, or LEFTHOOK=0.
+
+glob_matcher: doublestar
+
+pre-commit:
+  piped: true
+  jobs:
+    # First, format the staged files and stage the result.
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          # .prettierignore limits Prettier to the code, as in `npm run format`.
+          - name: prettier
+            run: npx prettier --write --ignore-unknown {staged_files}
+            stage_fixed: true
+          - name: ruff format
+            glob: 'backend/**/*.py'
+            run: uv run ruff format {staged_files}
+            stage_fixed: true
+
+    # Then the checks `npm run check` runs, other than the tests, with gitleaks on the staged changes.
+    - name: check
+      group:
+        parallel: true
+        jobs:
+          - name: eslint
+            run: npm run lint:eslint
+          - name: ruff check
+            run: npm run lint:ruff
+          - name: tsc
+            run: npm run typecheck:frontend
+          - name: ty
+            run: npm run typecheck:backend
+          - name: gitleaks
+            run: node scripts/secrets-staged.mjs

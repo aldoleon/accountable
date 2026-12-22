@@ -193,11 +193,12 @@ Accountable comes with realistic sample data, so every screen looks alive the fi
 
 ### 1.7 Running and resetting
 
-- Node 24 or later and uv are installed once by hand, and gitleaks too for `npm run check`. After that, each command below works the same on Mac, Linux and Windows, and only the first run needs the internet, to install packages.
+- Node 24 or later and uv are installed once by hand, and gitleaks too for `npm run check` and for committing. After that, each command below works the same on Mac, Linux and Windows, and only the first run needs the internet, to install packages.
 - `npm run dev` starts the backend and the frontend together and opens the dashboard in the browser. On the first run it also installs the npm and Python packages and creates the database with the sample data.
 - `npm run seed` asks you to type `yes`, then replaces all the data with the sample data. It works while the app is running, and a browser refresh then shows the sample data. `npm run seed -- --yes` skips the question, for scripts and tests.
 - `npm test` runs every unit and end-to-end test, and fails if any test fails, or if the unit tests cover less than 80% of the backend's or the frontend's lines. The tests use a database of their own.
 - `npm run check` runs the formatters' and linters' checks, the type checks and a secret scan, then `npm test`, and fails if any of them fails. `npm run format` fixes the formatting.
+- Each commit first formats the staged files and runs the lint, type and secret checks, without the tests.
 - How to install, start, reset and test the app belongs in `docs/STATUS.md`. `README.md` is the course's own guide and stays as it is.
 
 ### 1.8 Quality
@@ -436,6 +437,9 @@ Each list accepts only its own columns for `sort`. A move checks that `after_id`
   - ESLint and ruff limit each function's cyclomatic complexity to 15.
   - gitleaks scans the git history and every file in the folder, with its default rules. It skips the git-ignored `.env` and `.venv` (the installed Python packages).
 - `npm run format`: Prettier and ruff format fix the formatting.
+- Hooks:
+  - Git pre-commit, run by lefthook (`lefthook.yml`), which `npm install` sets up: Prettier and ruff format fix the staged files and stage the result, then ESLint, ruff check, tsc, ty and gitleaks run in parallel. gitleaks scans only the staged changes (`scripts/secrets-staged.mjs`). There are no tests, so a commit takes about 20 seconds. `git commit --no-verify` skips it.
+  - Claude Code, in `.claude/settings.json` with the scripts in `.claude/hooks/`. When Claude finishes a turn, `check-on-stop.mjs` runs `npm run check:quick`. If it fails, Claude gets the failed checks' output and carries on, once a turn: Claude Code marks the next stop with `stop_hook_active`, and the hook lets that one through. `protect-env.mjs` blocks Claude from editing `.env` or `.env.*` (other than `.env.example`), and from running a shell command that names one.
 - `ACCOUNTABLE_DB_PATH` points the backend at another database file. The backend tests use a fresh one in a temporary folder.
 - `ACCOUNTABLE_TODAY` fixes the backend's date, so the backend tests give the same answers on any day.
 - The end-to-end tests start the app themselves on ports 8010, 8011 and 5174, with their own database, so nothing else needs to be running.
