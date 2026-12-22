@@ -1,0 +1,62 @@
+# Runs on every push to any branch: a secret scan first, so a leaked secret fails the run
+# straight away, then `npm run check`. It uses no secrets of its own.
+name: CI
+
+on:
+  push:
+    branches: ['**']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GITLEAKS_VERSION: 8.30.1
+    steps:
+      # The whole history of every branch, which gitleaks scans.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install gitleaks
+        run: |
+          cd "$RUNNER_TEMP"
+          release="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          curl -sSfLO "$release/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfLO "$release/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          sha256sum --check --ignore-missing "gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          mkdir gitleaks
+          tar -xzf "gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" -C gitleaks gitleaks
+          echo "$RUNNER_TEMP/gitleaks" >> "$GITHUB_PATH"
+
+      # The same scan as `npm run secrets`, before anything else is installed.
+      - name: Scan the git history and the files for secrets
+        run: |
+          gitleaks git --redact --no-banner
+          gitleaks dir --redact --no-banner
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # No version given, and none in pyproject.toml, so it installs the latest uv.
+      - uses: astral-sh/setup-uv@v10.4.2
+
+      - run: npm ci
+
+      # The end-to-end tests use the Google Chrome already installed on GitHub's Ubuntu runner.
+      - run: npm run check
+
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 14

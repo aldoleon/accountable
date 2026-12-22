@@ -199,6 +199,7 @@ Accountable comes with realistic sample data, so every screen looks alive the fi
 - `npm test` runs every unit and end-to-end test, and fails if any test fails, or if the unit tests cover less than 80% of the backend's or the frontend's lines. The tests use a database of their own.
 - `npm run check` runs the formatters' and linters' checks, the type checks and a secret scan, then `npm test`, and fails if any of them fails. `npm run format` fixes the formatting.
 - Each commit first formats the staged files and runs the lint, type and secret checks, without the tests.
+- Each push to GitHub runs a secret scan, then `npm run check`, in GitHub Actions.
 - How to install, start, reset and test the app belongs in `docs/STATUS.md`. `README.md` is the course's own guide and stays as it is.
 
 ### 1.8 Quality
@@ -440,6 +441,7 @@ Each list accepts only its own columns for `sort`. A move checks that `after_id`
 - Hooks:
   - Git pre-commit, run by lefthook (`lefthook.yml`), which `npm install` sets up: Prettier and ruff format fix the staged files and stage the result, then ESLint, ruff check, tsc, ty and gitleaks run in parallel. gitleaks scans only the staged changes (`scripts/secrets-staged.mjs`). There are no tests, so a commit takes about 20 seconds. `git commit --no-verify` skips it.
   - Claude Code, in `.claude/settings.json` with the scripts in `.claude/hooks/`. When Claude finishes a turn, `check-on-stop.mjs` runs `npm run check:quick`. If it fails, Claude gets the failed checks' output and carries on, once a turn: Claude Code marks the next stop with `stop_hook_active`, and the hook lets that one through. `protect-env.mjs` blocks Claude from editing `.env` or `.env.*` (other than `.env.example`), and from running a shell command that names one.
+- CI: `.github/workflows/ci.yml` runs one job, `check`, on every push to any branch, on GitHub's Ubuntu runner. First it installs gitleaks and scans the history of every branch and the files, so a leaked secret fails the run before anything else is installed. Then it installs Node 24 and the latest uv, runs `npm ci` and `npm run check`. The end-to-end tests use the Google Chrome already on the runner. In CI the end-to-end tests also write an HTML report to `playwright-report/`, and a failed run uploads it to the run's artifacts. The workflow uses no secrets.
 - `ACCOUNTABLE_DB_PATH` points the backend at another database file. The backend tests use a fresh one in a temporary folder.
 - `ACCOUNTABLE_TODAY` fixes the backend's date, so the backend tests give the same answers on any day.
 - The end-to-end tests start the app themselves on ports 8010, 8011 and 5174, with their own database, so nothing else needs to be running.

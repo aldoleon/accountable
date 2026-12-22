@@ -26,7 +26,10 @@ export default defineConfig({
   workers: 1,
   fullyParallel: false,
   retries: 0,
-  reporter: [['list']],
+  // In CI, also an HTML report, which the workflow uploads when a run fails.
+  reporter: process.env.CI
+    ? [['list'], ['html', { open: 'never', outputFolder: path.join(E2E.root, 'playwright-report') }]]
+    : [['list']],
   // Each test starts by resetting the data with the seed command, which takes a few seconds.
   timeout: 60_000,
   globalSetup: './support/warm-up.ts',

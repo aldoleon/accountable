@@ -7,8 +7,8 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  // Only the code is linted: the course material, the docs' mockups and build output are not.
-  globalIgnores(['course/', 'community_contributions/', 'docs/', '**/dist/', '**/coverage/']),
+  // Only the code is linted: the course material, the docs' mockups, build output and test reports are not.
+  globalIgnores(['course/', 'community_contributions/', 'docs/', '**/dist/', '**/coverage/', '**/playwright-report/']),
   {
     files: ['**/*.{js,mjs,ts,tsx}'],
     extends: [js.configs.recommended, tseslint.configs.recommended],

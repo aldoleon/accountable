@@ -23,10 +23,11 @@ Run `npm run check` from the repo root after any change, and make sure it passes
 - It needs gitleaks installed: `winget install Gitleaks.Gitleaks` on Windows, `brew install gitleaks` on Mac.
 - Fix what the checks find in the code. Don't turn off or weaken a rule, or add a comment that silences one, without asking first.
 
-Hooks:
+Hooks and CI:
 
 - `git commit` runs a lefthook pre-commit hook (`lefthook.yml`). It formats the staged files, then runs ESLint, ruff check, tsc, ty and gitleaks, with no tests. If it fails, fix the problem and commit again. Don't skip it with `--no-verify`.
 - In Claude Code, `npm run check:quick` runs when you finish a turn (`.claude/hooks/check-on-stop.mjs`). If it fails, you get the failed checks' output, once a turn. Fix them.
+- CI (`.github/workflows/ci.yml`) runs gitleaks, then `npm run check`, on every push. If a run fails, its Playwright report is in the run's artifacts.
 - Claude Code can't edit `.env`, or run a shell command that names it (`.claude/hooks/protect-env.mjs`). It holds the user's own secrets: ask the user to change it.
 
 `npm test` runs the three test suites:
