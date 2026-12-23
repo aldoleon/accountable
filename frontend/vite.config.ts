@@ -58,6 +58,9 @@ export default defineConfig({
     css: false,
     // A page's first render in jsdom can take seconds while every test file runs at once.
     testTimeout: 15_000,
+    // One worker per CPU, Vitest's default, swamps a laptop: each worker builds its own
+    // jsdom, so first renders slowed past the timeout. Half the CPUs ran faster and passed.
+    maxWorkers: '50%',
     // Bundles the dependencies once, so each test file doesn't load lucide-react's,
     // radix-ui's and recharts' hundreds of modules one by one.
     deps: { optimizer: { client: { enabled: true } } },
