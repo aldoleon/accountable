@@ -9,6 +9,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/STANDARDS.md`: how code is written in this repo. Follow it whenever you write code.
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what's done so far
+- `docs/IMPROVE.md`: how to improve the harness. Follow it at Deploy, after the review fixes and before the merge.
 
 A change that alters the product updates `docs/spec.md` on its branch, so the spec describes the product as it will be once the change is merged.
 
