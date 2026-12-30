@@ -62,7 +62,10 @@ function StartScreen({ state, onRetry }: { state: Backend; onRetry: () => void }
     <main className="grid min-h-screen place-items-center p-6">
       <div className="panel w-full max-w-md text-center" role="status" aria-live="polite">
         <div className="mb-5 flex items-center justify-center gap-2.5 text-[17px] font-bold">
-          <span aria-hidden="true" className="grid size-7 place-items-center rounded-lg bg-sea text-[15px]">
+          <span
+            aria-hidden="true"
+            className="grid size-7 place-items-center rounded-lg bg-sea text-[15px] text-on-bright"
+          >
             A
           </span>
           Accountable

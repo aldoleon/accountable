@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 
-/* Brand tokens (docs/spec.md 2.1). Light mode only. */
+/*
+ * Brand tokens (docs/spec.md 2.1). Every color in the app is one of these, each with one job,
+ * so that dark mode can change one without the other.
+ */
 @theme {
   --color-page: #f0f4f5;
   --color-panel: #ffffff;
@@ -10,9 +13,21 @@
   --color-grid: #e3eaec;
   --color-soft: #f3f6f7;
   --color-closed: #e7eef0;
-  --color-check: #9db0b6;
   /* Field and checkbox outlines: 3:1 on white, so fields stand out (WCAG 1.4.11). */
   --color-line: #7a9098;
+
+  /* Text on Sea Green, Marigold and Coral fills: Midnight in both modes, though the ink changes. */
+  --color-on-bright: #073b4c;
+  /* The current section and the pressed filter button. */
+  --color-selected: #073b4c;
+  --color-on-selected: #ffffff;
+  --color-on-selected-quiet: #cdd8db;
+  /* Tooltips, chart tooltips and messages at the bottom of the screen. */
+  --color-inverse: #073b4c;
+  --color-on-inverse: #cdd8db;
+  --color-on-inverse-strong: #ffffff;
+  /* The dialog backdrop: Midnight at 40%, mixed the way Tailwind's bg-ink/40 did. */
+  --color-scrim: color-mix(in oklab, #073b4c 40%, transparent);
 
   --color-sea: #06d6a0;
   --color-sea-hover: #05c493;
@@ -20,13 +35,30 @@
   --color-sea-tint: #ddf7ef;
   --color-cerulean: #118ab2;
   --color-link: #0e789a;
+  /* Cerulean and Raspberry are too light for small white text, so fills with white text use these shades. */
+  --color-cerulean-fill: #0e789a;
+  --color-alert-fill: #c63a5c;
   --color-raspberry: #ef476f;
   --color-raspberry-text: #c63a5c;
   --color-raspberry-hover: #b0304f;
   --color-raspberry-tint: #fdecf0;
   --color-marigold: #ffc145;
   --color-coral: #f78c6b;
-  --color-lost: #8fa3aa;
+
+  /* Stage colors, used from TypeScript (src/lib/stages.ts). */
+  --color-stage-new: #06d6a0;
+  --color-stage-qualified: #ffc145;
+  --color-stage-proposal: #f78c6b;
+  --color-stage-negotiation: #118ab2;
+  --color-stage-won: #073b4c;
+  --color-stage-lost: #8fa3aa;
+
+  /*
+   * The dashboard's charts, used from TypeScript (src/features/dashboard/). The wash is Sea Green
+   * at 10% as hex, since Chrome draws `rgb(… / 10%)` a shade lighter than the chart always had.
+   */
+  --color-chart-wash: #06d6a01a;
+  --color-chart-cursor: #9db0b6;
 
   --color-lead-tint: #e2f1f6;
   --color-lead-text: #0b6a88;

@@ -7,9 +7,9 @@ export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 
-export const overlayClass = 'fixed inset-0 z-40 bg-ink/40';
+export const overlayClass = 'fixed inset-0 z-40 bg-scrim';
 export const contentClass =
-  'fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-48px)] w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-panel bg-panel p-6 shadow-pop';
+  'fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-48px)] w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-panel bg-panel p-6 shadow-(--shadow-pop)';
 
 type DialogContentProps = ComponentProps<typeof DialogPrimitive.Content> & {
   title: ReactNode;

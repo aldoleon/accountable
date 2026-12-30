@@ -19,7 +19,7 @@ export function TypeButtons({ value, onChange }: { value: LoggedType; onChange: 
           onClick={() => onChange(type)}
           className={cn(
             'h-8 rounded-lg px-3 text-[13px] font-medium',
-            value === type ? 'bg-panel text-ink shadow-card' : 'text-ink hover:bg-grid',
+            value === type ? 'bg-panel text-ink shadow-(--shadow-card)' : 'text-ink hover:bg-grid',
           )}
         >
           {TYPE_NAMES[type]}

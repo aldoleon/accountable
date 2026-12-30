@@ -47,7 +47,7 @@ export function LateTag({ days, className }: { days: number; className?: string 
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full bg-raspberry-text px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-white',
+        'inline-flex items-center gap-1 rounded-full bg-alert-fill px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-white',
         className,
       )}
     >

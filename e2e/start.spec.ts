@@ -24,7 +24,8 @@ test('every page shows the sample data', async ({ page }) => {
   await expect(tableRows(page, 'Deals')).toHaveCount(50);
 
   await page.goto('/organizations?q=Kessler');
-  await tableRows(page, 'Organizations').first().click();
+  // Waits for the search's result: while the list loads, its only row says "Loading...".
+  await tableRows(page, 'Organizations').filter({ hasText: 'Kessler Tool & Die' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Kessler Tool & Die' })).toBeVisible();
   await expect(page.getByRole('list', { name: 'Timeline, newest first' }).getByRole('listitem').first()).toBeVisible();
 });

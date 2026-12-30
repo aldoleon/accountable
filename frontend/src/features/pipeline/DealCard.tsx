@@ -70,9 +70,9 @@ export function DealCard({ card, provided, snapshot, virtualStyle, onOpen, onMov
         onClick={() => onOpen(card)}
         onKeyDown={onKeyDown}
         className={cn(
-          'h-full cursor-grab overflow-hidden rounded-card bg-panel shadow-card hover:shadow-card-hover',
+          'h-full cursor-grab overflow-hidden rounded-card bg-panel shadow-(--shadow-card) hover:shadow-(--shadow-card-hover)',
           open ? 'p-3' : 'px-3 py-2.5',
-          lifted && '-rotate-2 cursor-grabbing shadow-lifted hover:shadow-lifted',
+          lifted && '-rotate-2 cursor-grabbing shadow-(--shadow-lifted) hover:shadow-(--shadow-lifted)',
         )}
       >
         <h3 title={card.name} className="truncate pr-6 text-sm leading-[1.3] font-semibold">

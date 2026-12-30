@@ -32,7 +32,7 @@ export function DealsWonChart({ months, winRate }: { months: Dashboard['months']
         barCategoryGap="19%"
         title="Deals won by month, as a bar chart"
       >
-        <CartesianGrid vertical={false} stroke="#E3EAEC" />
+        <CartesianGrid vertical={false} stroke="var(--color-grid)" />
         <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} tick={TICK} height={30} tickMargin={8} />
         <YAxis
           domain={[0, scale.top]}
@@ -60,7 +60,7 @@ export function DealsWonChart({ months, winRate }: { months: Dashboard['months']
         />
         <Bar
           dataKey="won"
-          fill="#06D6A0"
+          fill="var(--color-sea)"
           maxBarSize={24}
           radius={[4, 4, 0, 0]}
           isAnimationActive={false}

@@ -16,13 +16,53 @@ type StageInfo = {
   probability: number;
 };
 
+/** Colors are tokens from index.css, so they follow light and dark mode. */
+const ON_BRIGHT = 'var(--color-on-bright)';
+const WHITE = 'var(--color-white)';
+
 export const STAGE_INFO: Record<Stage, StageInfo> = {
-  new: { name: 'New', color: '#06D6A0', fill: '#06D6A0', onFill: '#073B4C', probability: 10 },
-  qualified: { name: 'Qualified', color: '#FFC145', fill: '#FFC145', onFill: '#073B4C', probability: 25 },
-  proposal: { name: 'Proposal', color: '#F78C6B', fill: '#F78C6B', onFill: '#073B4C', probability: 50 },
-  negotiation: { name: 'Negotiation', color: '#118AB2', fill: '#0E789A', onFill: '#FFFFFF', probability: 75 },
-  won: { name: 'Won', color: '#073B4C', fill: '#073B4C', onFill: '#FFFFFF', probability: 100 },
-  lost: { name: 'Lost', color: '#8FA3AA', fill: '#8FA3AA', onFill: '#073B4C', probability: 0 },
+  new: {
+    name: 'New',
+    color: 'var(--color-stage-new)',
+    fill: 'var(--color-stage-new)',
+    onFill: ON_BRIGHT,
+    probability: 10,
+  },
+  qualified: {
+    name: 'Qualified',
+    color: 'var(--color-stage-qualified)',
+    fill: 'var(--color-stage-qualified)',
+    onFill: ON_BRIGHT,
+    probability: 25,
+  },
+  proposal: {
+    name: 'Proposal',
+    color: 'var(--color-stage-proposal)',
+    fill: 'var(--color-stage-proposal)',
+    onFill: ON_BRIGHT,
+    probability: 50,
+  },
+  negotiation: {
+    name: 'Negotiation',
+    color: 'var(--color-stage-negotiation)',
+    fill: 'var(--color-cerulean-fill)',
+    onFill: WHITE,
+    probability: 75,
+  },
+  won: {
+    name: 'Won',
+    color: 'var(--color-stage-won)',
+    fill: 'var(--color-stage-won)',
+    onFill: WHITE,
+    probability: 100,
+  },
+  lost: {
+    name: 'Lost',
+    color: 'var(--color-stage-lost)',
+    fill: 'var(--color-stage-lost)',
+    onFill: ON_BRIGHT,
+    probability: 0,
+  },
 };
 
 export function isOpen(stage: Stage) {

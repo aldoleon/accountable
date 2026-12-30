@@ -14,7 +14,7 @@ export function Checkbox({ className, ...props }: ComponentProps<typeof Checkbox
       {...props}
     >
       <CheckboxPrimitive.Indicator>
-        <Check aria-hidden="true" strokeWidth={3} className="size-3 text-ink" />
+        <Check aria-hidden="true" strokeWidth={3} className="size-3 text-on-bright" />
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   );

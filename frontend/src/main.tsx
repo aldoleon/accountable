@@ -30,8 +30,10 @@ createRoot(document.getElementById('root')!).render(
         toastOptions={{
           unstyled: true,
           classNames: {
-            toast: 'flex items-center gap-3 rounded-[12px] bg-ink px-4 py-3 text-sm text-white shadow-pop w-[356px]',
-            error: 'bg-raspberry-text',
+            // The error colors go on Sonner's data-type, not its `error` class: Tailwind orders two
+            // background classes by name, so `bg-inverse` would win over `bg-alert-fill`.
+            toast:
+              'flex items-center gap-3 rounded-[12px] bg-inverse px-4 py-3 text-sm text-on-inverse-strong shadow-(--shadow-pop) w-[356px] data-[type=error]:bg-alert-fill data-[type=error]:text-white',
             icon: 'shrink-0',
           },
         }}

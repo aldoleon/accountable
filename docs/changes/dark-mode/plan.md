@@ -50,7 +50,7 @@ The existing tokens keep their names: `ink`, `muted`, `link`, `raspberry-text`, 
 
 Each phase ends with `npm run check` passing and an entry in `docs/STATUS.md`.
 
-### Phase 1: every color is a token, light mode unchanged
+### Phase 1: every color is a token, light mode unchanged (done)
 
 1. Before changing anything, take a screenshot of each page in light mode with a temporary Playwright spec using `toHaveScreenshot`, at 1600 by 1000: `/`, `/organizations`, an organization, `/contacts`, a contact, `/deals`, a deal and `/pipeline`. Mask the relative times ("2 hours ago"). These baselines aren't committed.
 2. Add the new tokens to `index.css`, with their light values only.

@@ -46,21 +46,21 @@ export function niceScale(max: number, maxTicks: number) {
 }
 
 /** Axis labels: 11px JetBrains Mono in muted ink. */
-export const TICK = { fontFamily: 'JetBrains Mono, ui-monospace, monospace', fontSize: 11, fill: '#52707B' };
+export const TICK = { fontFamily: 'JetBrains Mono, ui-monospace, monospace', fontSize: 11, fill: 'var(--color-muted)' };
 
 /** The label beside a highlighted point or bar: 12px JetBrains Mono semibold in ink. */
 export const NOTE = {
   fontFamily: 'JetBrains Mono, ui-monospace, monospace',
   fontSize: 12,
   fontWeight: 600,
-  fill: '#073B4C',
+  fill: 'var(--color-ink)',
 };
 
 /** The readout shown while hovering or focusing a month. */
 export function ChartTip({ figure, children }: { figure: string; children: ReactNode }) {
   return (
-    <div className="rounded-[8px] bg-ink px-2.5 py-2 text-[12px] whitespace-nowrap text-mist">
-      <strong className="num block text-sm font-semibold text-white">{figure}</strong>
+    <div className="rounded-[8px] bg-inverse px-2.5 py-2 text-[12px] whitespace-nowrap text-on-inverse">
+      <strong className="num block text-sm font-semibold text-on-inverse-strong">{figure}</strong>
       {children}
     </div>
   );

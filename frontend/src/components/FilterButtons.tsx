@@ -27,13 +27,15 @@ export function FilterButtons({
             onClick={() => onChange(option.value)}
             className={cn(
               'inline-flex h-8 items-center gap-2 rounded-lg px-3 text-[13px] font-medium',
-              pressed ? 'bg-ink text-white' : 'text-ink hover:bg-page',
+              pressed ? 'bg-selected text-on-selected' : 'text-ink hover:bg-page',
             )}
           >
             {option.label}
             {option.count !== undefined ? ' ' : null}
             {option.count !== undefined ? (
-              <span className={cn('num text-xs', pressed ? 'text-mist' : 'text-muted')}>{count(option.count)}</span>
+              <span className={cn('num text-xs', pressed ? 'text-on-selected-quiet' : 'text-muted')}>
+                {count(option.count)}
+              </span>
             ) : null}
           </button>
         );

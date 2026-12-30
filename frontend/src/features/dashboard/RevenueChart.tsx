@@ -3,8 +3,10 @@ import { compactMoney, count, money, monthName } from '@/lib/format';
 import type { Dashboard } from './api';
 import { ChartTable, ChartTip, niceScale, NOTE, TICK } from './ChartTable';
 
-const LINE = '#037E5E';
-const WASH = 'rgba(6, 214, 160, 0.10)';
+const LINE = 'var(--color-sea-text)';
+const WASH = 'var(--color-chart-wash)';
+/** The ring round a point, and the middle of the hollow one: the panel's color in either mode. */
+const RING = 'var(--color-panel)';
 
 type Point = { label: string; month: string; revenue: number; won: number };
 
@@ -39,7 +41,7 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
         margin={{ top: 24, right: 20, bottom: 0, left: 0 }}
         title="Revenue won by month, as a line chart"
       >
-        <CartesianGrid vertical={false} stroke="#E3EAEC" />
+        <CartesianGrid vertical={false} stroke="var(--color-grid)" />
         <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} tick={TICK} height={30} tickMargin={8} />
         <YAxis
           domain={[0, scale.top]}
@@ -52,7 +54,7 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
           tickMargin={10}
         />
         <Tooltip
-          cursor={{ stroke: '#9DB0B6' }}
+          cursor={{ stroke: 'var(--color-chart-cursor)' }}
           isAnimationActive={false}
           content={({ active, payload }) => {
             const p = payload?.[0]?.payload as Point | undefined;
@@ -74,7 +76,7 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
           fill={WASH}
           fillOpacity={1}
           isAnimationActive={false}
-          activeDot={{ r: 4.5, fill: LINE, stroke: '#fff', strokeWidth: 2 }}
+          activeDot={{ r: 4.5, fill: LINE, stroke: RING, strokeWidth: 2 }}
           dot={({ cx, cy, index }) =>
             index === last || (showHighest && index === highest) ? (
               <circle
@@ -82,8 +84,8 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
                 cx={cx}
                 cy={cy}
                 r={4.5}
-                fill={index === last ? '#fff' : LINE}
-                stroke={index === last ? LINE : '#fff'}
+                fill={index === last ? RING : LINE}
+                stroke={index === last ? LINE : RING}
                 strokeWidth={2}
               />
             ) : (

@@ -55,7 +55,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
-    css: false,
+    // No CSS, except CSS read as text: src/colors.test.ts reads the tokens in index.css.
+    css: { include: [/\.css\?raw$/] },
     // A page's first render in jsdom can take seconds while every test file runs at once.
     testTimeout: 15_000,
     // One worker per CPU, Vitest's default, swamps a laptop: each worker builds its own
