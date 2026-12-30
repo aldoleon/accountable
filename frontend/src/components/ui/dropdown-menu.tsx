@@ -17,7 +17,7 @@ export function DropdownMenuContent({
         data-slot="dropdown-menu-content"
         sideOffset={sideOffset}
         align={align}
-        className={cn('z-50 min-w-44 rounded-card bg-panel p-1 shadow-(--shadow-pop)', className)}
+        className={cn('z-50 min-w-44 rounded-card bg-raised p-1 shadow-(--shadow-pop)', className)}
         {...props}
       />
     </MenuPrimitive.Portal>

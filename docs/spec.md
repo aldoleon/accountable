@@ -232,7 +232,7 @@ Every color has a light value and a dark value. Light mode is the default. In br
 | Page | `#F0F4F5` | `#04232E` | Page background |
 | Panel | `#FFFFFF` | `#000000` | Panels, cards, dialogs, tables |
 | Ink | Midnight `#073B4C` (12.1, 10.9) | Sea Mist `#CDD8DB` (14.4, 11.2) | Body text, headings and icons |
-| Current item | Midnight, white text | Sea Mist, Midnight text (8.3) | The current section in the top bar, and the pressed filter button |
+| Current item | Midnight, white text, Sea Mist count | Sea Mist, Midnight text (8.3), `#3E5C67` count (4.9) | The current section in the top bar, and the pressed filter button with its count |
 | Muted ink | `#52707B` (5.3, 4.8) | `#8FA3AA` (8.0, 6.2) | Secondary text, axis labels, placeholders |
 | Primary | Sea Green `#06D6A0`, Midnight text | The same | Main buttons, the wordmark's mark, single-series charts |
 | Primary text | `#037E5E` (5.1, 4.6) | `#4FE0B8` (12.7, 9.9) | Sea Green as text, and chart lines |
@@ -256,10 +256,13 @@ Cerulean and Raspberry are too light for small white text (3.96:1 and 3.62:1), s
 | Sea Green tint: table row hover, the pipeline's drop gap, stage-change icons | `#DDF7EF` | `#053A2D` |
 | Field and checkbox outlines, at least 3:1 against the field | `#7A9098` | `#62808A` (4.2:1) |
 | Chart grid lines | `#E3EAEC` | `#1A2F36` |
+| The line that follows the pointer on the revenue chart | `#9DB0B6` | `#52707B` |
+| The flat fill under the revenue chart's line | Sea Green at 10% | Sea Green at 14% |
+| Menus and pickers | White | `#0E3644` |
 | Tooltips, chart tooltips and messages at the bottom of the screen | Midnight, Sea Mist and white text | Sea Mist, Midnight text (8.3:1) |
 | Dialog backdrop | Midnight at 40% | Black at 60% |
 
-In dark mode, every text color meets 4.5:1 on every one of these surfaces. The lowest is muted ink on the Sea Green tint, at 4.8:1.
+In dark mode, every text color meets 4.5:1 on every one of these surfaces. The lowest is muted ink on the Sea Green tint, at 4.8:1, then muted ink on menus and pickers, at 4.9:1.
 
 **Stage colors,** used as a dot or a short bar beside the stage's name, never as the only sign of the stage. Raspberry is kept for late deals and overdue follow-ups, so no stage uses it. Midnight would disappear on the dark page, so in dark mode Won turns Sea Mist, and Lost a darker gray so the two stay apart.
 
@@ -276,7 +279,7 @@ In dark mode, every text color meets 4.5:1 on every one of these surfaces. The l
 
 **Shapes and surfaces**
 
-- Panels are white in light mode and black in dark mode, rounded 18px, with no outline. They sit flat on the page with no shadow. The top bar and the pipeline's cards have a faint shadow, and a card being dragged a deeper one. In dark mode the shadows are black, so they barely show, and panels stand apart from the page by their color. No border on one edge of a panel, and no line across the top of the page.
+- Panels are white in light mode and black in dark mode, rounded 18px, with no outline. They sit flat on the page with no shadow. The top bar and the pipeline's cards have a faint shadow, and a card being dragged a deeper one. In dark mode the shadows are black, so they barely show, and panels stand apart from the page by their color. Menus and pickers open over black panels, cards and dialogs, so in dark mode they take the lighter menu color instead of black. No border on one edge of a panel, and no line across the top of the page.
 - The pipeline's stage headings are rounded 16px and its cards 12px. Buttons and inputs are rounded 10px. Chips and tags are fully rounded.
 - Spacing is on a 4px grid. Pages have 24px of padding at the sides, and panels 24px.
 - Table rows are separated by a faint stripe on every other row and a tint on hover, instead of lines.

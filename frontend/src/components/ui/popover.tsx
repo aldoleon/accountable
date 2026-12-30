@@ -18,7 +18,7 @@ export function PopoverContent({
         data-slot="popover-content"
         sideOffset={sideOffset}
         align={align}
-        className={cn('z-50 rounded-card bg-panel shadow-(--shadow-pop)', className)}
+        className={cn('z-50 rounded-card bg-raised shadow-(--shadow-pop)', className)}
         {...props}
       />
     </PopoverPrimitive.Portal>

@@ -60,7 +60,7 @@ Each phase ends with `npm run check` passing and an entry in `docs/STATUS.md`.
 
 Done when the screenshots match the baselines pixel for pixel, and no hex or `rgb()` color is left in `frontend/src` outside `index.css`.
 
-### Phase 2: dark values and the toggle
+### Phase 2: dark values and the toggle (done)
 
 1. Add the `html.dark` block to `index.css` with every dark value from spec 2.1, and black shadows. Pick the values the spec doesn't give (`on-selected-quiet`, `chart-wash`, the chart cursor line), check their contrast, and add them to spec 2.1.
 2. Add the script to `frontend/index.html`, then `theme.ts` and `ThemeToggle.tsx`, and put the toggle in `TopBar.tsx`.
@@ -69,7 +69,7 @@ Done when the screenshots match the baselines pixel for pixel, and no hex or `rg
 
 Done when the toggle works on every page, the choice survives a reload, and light mode's screenshots match the baselines apart from the toggle.
 
-### Phase 3: the contrast scan
+### Phase 3: the contrast scan (done)
 
 1. Write `e2e/accessibility.spec.ts`: an axe-core `color-contrast` scan of each of the eight pages, in light mode and in dark mode, after its data has loaded.
 2. Fix every failure in the token values in `index.css`, never in a component. Record any changed value in spec 2.1. A light-mode fix also goes in `docs/STATUS.md`, since it changes light mode.
@@ -77,7 +77,7 @@ Done when the toggle works on every page, the choice survives a reload, and ligh
 
 Done when the scan passes in both modes and the light screenshots differ from the baselines only by the toggle and the recorded fixes.
 
-### Phase 4: by hand, in a real browser
+### Phase 4: by hand, in a real browser (done, apart from a person using the app in step 2)
 
 1. In dark mode, open what the scan doesn't reach: the New deal and Edit dialogs, the delete dialog, the record pickers, the Move to menu, the activity menu, a card's tooltip, the chart tooltips, a saved message and an error message, the date pickers, row hover, keyboard focus, a dragged card, and the start screen (stop the backend and reload).
 2. Use the app in dark mode the way a salesperson would, then reload and restart `npm run dev`. Check that the choice is kept and that nothing flashes light.

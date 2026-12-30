@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react';
 import { NavLink } from 'react-router';
 import { cn } from '@/lib/utils';
+import { ThemeToggle } from './ThemeToggle';
 
 const SECTIONS = [
   { to: '/', label: 'Dashboard', end: true },
@@ -42,14 +43,17 @@ export function TopBar({ onNewDeal }: { onNewDeal?: () => void }) {
           </NavLink>
         ))}
       </nav>
-      <button
-        type="button"
-        onClick={onNewDeal}
-        className="ml-auto inline-flex items-center gap-2 rounded-control bg-sea px-4 py-[9px] font-semibold text-on-bright hover:bg-sea-hover"
-      >
-        <Plus aria-hidden="true" className="size-4" />
-        New deal
-      </button>
+      <div className="ml-auto flex items-center gap-2">
+        <ThemeToggle />
+        <button
+          type="button"
+          onClick={onNewDeal}
+          className="inline-flex items-center gap-2 rounded-control bg-sea px-4 py-[9px] font-semibold text-on-bright hover:bg-sea-hover"
+        >
+          <Plus aria-hidden="true" className="size-4" />
+          New deal
+        </button>
+      </div>
     </header>
   );
 }

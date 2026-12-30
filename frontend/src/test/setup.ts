@@ -8,6 +8,11 @@ configure({ asyncUtilTimeout: 5_000 });
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  // Back to light mode with nothing saved, so no test passes its mode on to the next.
+  localStorage.clear();
+  document.documentElement.className = '';
+  document.documentElement.style.colorScheme = '';
 });
 
 // jsdom leaves out a few browser features that Radix and Recharts use.

@@ -7,6 +7,8 @@
 @theme {
   --color-page: #f0f4f5;
   --color-panel: #ffffff;
+  /* Menus and pickers, which open over panels: white like them in light mode, where the shadow shows. */
+  --color-raised: #ffffff;
   --color-ink: #073b4c;
   --color-muted: #52707b;
   --color-mist: #cdd8db;
@@ -81,6 +83,60 @@
   --shadow-card-hover: 0 4px 14px rgba(7, 59, 76, 0.1);
   --shadow-lifted: 0 14px 30px rgba(7, 59, 76, 0.2);
   --shadow-pop: 0 12px 32px rgba(7, 59, 76, 0.16);
+}
+
+/*
+ * Dark mode (docs/spec.md 2.1): the dark value of every token that changes. The script in
+ * index.html, and src/app/theme.ts, set the class. Tokens not listed here keep their value.
+ */
+html.dark {
+  color-scheme: dark;
+
+  --color-page: #04232e;
+  --color-panel: #000000;
+  /* Shadows don't show on black, so menus and pickers are a step lighter than the page instead. */
+  --color-raised: #0e3644;
+  --color-ink: #cdd8db;
+  --color-muted: #8fa3aa;
+  --color-grid: #1a2f36;
+  --color-soft: #0b1a1f;
+  --color-closed: #0a2b36;
+  --color-line: #62808a;
+
+  --color-selected: #cdd8db;
+  --color-on-selected: #073b4c;
+  --color-on-selected-quiet: #3e5c67;
+  --color-inverse: #cdd8db;
+  --color-on-inverse: #073b4c;
+  --color-on-inverse-strong: #073b4c;
+  --color-scrim: #00000099;
+
+  /* Colors used as text are lighter shades in dark mode, as the brand asks. */
+  --color-sea-text: #4fe0b8;
+  --color-sea-tint: #053a2d;
+  --color-link: #4db6db;
+  --color-raspberry-text: #f47a96;
+
+  /* Midnight would disappear on the dark page. */
+  --color-stage-won: #cdd8db;
+  --color-stage-lost: #6a8189;
+
+  /* Sea Green at 14%: 10% barely shows on black. */
+  --color-chart-wash: #06d6a024;
+  --color-chart-cursor: #52707b;
+
+  --color-lead-tint: #0b3341;
+  --color-lead-text: #7ccbe6;
+  --color-qualified-tint: #3a2b05;
+  --color-qualified-text: #ffd27a;
+  --color-customer-tint: #053a2d;
+  --color-customer-text: #5fe3be;
+
+  --shadow-bar: 0 2px 10px rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-card-hover: 0 4px 14px rgba(0, 0, 0, 0.5);
+  --shadow-lifted: 0 14px 30px rgba(0, 0, 0, 0.6);
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.6);
 }
 
 @layer base {
