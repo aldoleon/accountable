@@ -6,7 +6,7 @@ Every change is reviewed against this policy before it merges. The reviewer repo
 
 Make a separate pass over every change for each of these:
 
-- **Bugs:** the code does what it's meant to, including when something goes wrong.
+- **Bugs:** the code does what it's meant to, including when something goes wrong, and when a second click or keystroke lands before the first one's result has drawn. Twice now, code worked out the next change from what the last render showed, not from the newest state, and lost one of two quick changes.
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
 - **Matches spec.md and plan.md:** the change does what those documents say, with nothing missing and nothing extra.
 - **Follows STANDARDS.md:** the change's code and tests follow the standards in `docs/STANDARDS.md`.

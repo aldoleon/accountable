@@ -15,6 +15,13 @@ function definedTokens(css: string) {
   return [...css.matchAll(/(--color-[\w-]+)\s*:/g)].map((match) => match[1]);
 }
 
+/** A Tailwind color class such as `hover:bg-sea-hover`, or the token's own `var()` name. */
+function usesToken(text: string, token: string) {
+  const name = token.slice('--color-'.length);
+  const utility = '(?:bg|text|border(?:-[xytrblse])?|ring|outline|fill|stroke|decoration|accent|caret|divide|shadow)';
+  return new RegExp(`(?<![\\w-])${utility}-${name}(?![\\w-])|${token}(?![\\w-])`).test(text);
+}
+
 function findInSources(pattern: RegExp) {
   return Object.entries(sources).flatMap(([file, text]) =>
     [...text.matchAll(pattern)].map((match) => ({ file, found: match[0] })),
@@ -33,5 +40,13 @@ describe('colors', () => {
     const used = findInSources(/--color-[\w-]+/g);
     expect(used.length).toBeGreaterThan(0);
     expect(used.filter((use) => !known.has(use.found))).toEqual([]);
+  });
+
+  it('are all used, so none is left behind when its last use moves to another token', () => {
+    const tokensWithoutDefinitions = tokens.replace(/--color-[\w-]+\s*:/g, '');
+    const code = [...Object.values(sources), tokensWithoutDefinitions].join('\n');
+    const defined = [...new Set(definedTokens(tokens))];
+    expect(defined.length).toBeGreaterThan(40);
+    expect(defined.filter((token) => !usesToken(code, token))).toEqual([]);
   });
 });

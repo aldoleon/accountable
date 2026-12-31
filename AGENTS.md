@@ -13,6 +13,8 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 A change that alters the product updates `docs/spec.md` on its branch, so the spec describes the product as it will be once the change is merged.
 
+Before any Test or Deploy work, check that every phase in the branch's `plan.md` is marked done. If one isn't, say so before anything else.
+
 ## Checks and tests
 
 Run `npm run check` from the repo root after any change, and make sure it passes before you call the work done.
@@ -23,6 +25,7 @@ Run `npm run check` from the repo root after any change, and make sure it passes
 - `npm run check:quick` runs the same without the end-to-end tests. `npm run format` fixes the formatting.
 - It needs gitleaks installed: `winget install Gitleaks.Gitleaks` on Windows, `brew install gitleaks` on Mac.
 - Fix what the checks find in the code. Don't turn off or weaken a rule, or add a comment that silences one, without asking first.
+- Git stores LF and, on Windows, checks files out with CRLF. A file whose endings turn LF, as `sed -i` in Git Bash does, commits the same and passes Prettier, so don't put CRLF back.
 
 Hooks and CI:
 
@@ -39,4 +42,4 @@ Hooks and CI:
 - To run one suite: `npm run test:backend`, `npm run test:frontend` or `npm run test:e2e`.
 - A failing test is fixed in the code unless the test itself is wrong. If you change a test, name it and give the reason in `docs/STATUS.md`.
 
-Update `docs/STATUS.md` when you finish a piece of work
+Update `docs/STATUS.md` when you finish a piece of work. After fixing a review's findings, list each finding there with what was done about it, because `docs/IMPROVE.md` needs them after the review's session has ended.

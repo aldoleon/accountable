@@ -1,7 +1,6 @@
 """API timings with 3,000 records in each table (spec 1.8), timed inside pytest without a browser."""
 
 import shutil
-import statistics
 import time
 
 import pytest
@@ -32,7 +31,10 @@ def fast_client(bulk_db, monkeypatch, today):
 
 
 def timed(client, path, params=None) -> float:
-    """The median of 5 answers, in milliseconds, after one to warm up."""
+    """The fastest of 5 answers, in milliseconds, after one to warm up.
+
+    A busy computer stalls some answers, which once pushed the median over the budget. A slow query slows them all.
+    """
     client.get(path, params=params)
     runs = []
     for _ in range(5):
@@ -40,7 +42,7 @@ def timed(client, path, params=None) -> float:
         response = client.get(path, params=params)
         runs.append((time.perf_counter() - start) * 1000)
         assert response.status_code == 200, response.text
-    return statistics.median(runs)
+    return min(runs)
 
 
 LISTS = [

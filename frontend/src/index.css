@@ -11,7 +11,6 @@
   --color-raised: #ffffff;
   --color-ink: #073b4c;
   --color-muted: #52707b;
-  --color-mist: #cdd8db;
   --color-grid: #e3eaec;
   --color-soft: #f3f6f7;
   --color-closed: #e7eef0;
@@ -40,12 +39,8 @@
   /* Cerulean and Raspberry are too light for small white text, so fills with white text use these shades. */
   --color-cerulean-fill: #0e789a;
   --color-alert-fill: #c63a5c;
-  --color-raspberry: #ef476f;
   --color-raspberry-text: #c63a5c;
   --color-raspberry-hover: #b0304f;
-  --color-raspberry-tint: #fdecf0;
-  --color-marigold: #ffc145;
-  --color-coral: #f78c6b;
 
   /* Stage colors, used from TypeScript (src/lib/stages.ts). */
   --color-stage-new: #06d6a0;
